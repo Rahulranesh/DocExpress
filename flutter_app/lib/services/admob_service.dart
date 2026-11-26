@@ -7,7 +7,11 @@ class AdMobService {
   AdMobService._internal();
 
   static Future<void> initialize() async {
-    await MobileAds.instance.initialize();
+    try {
+      await MobileAds.instance.initialize();
+    } catch (e) {
+      // Safely ignore or debugPrint
+    }
   }
 
   // Ad Unit IDs - Set to false for production
@@ -26,6 +30,21 @@ class AdMobService {
       return 'ca-app-pub-1969259760721536/2282923370';
     } else if (Platform.isIOS) {
       return 'ca-app-pub-3940256099942544/2934735716';
+    }
+    throw UnsupportedError('Unsupported platform');
+  }
+
+  static String get nativeAdUnitId {
+    if (_useTesting) {
+      return Platform.isAndroid
+          ? 'ca-app-pub-3940256099942544/2247696110' // Android test native
+          : 'ca-app-pub-3940256099942544/3986624511'; // iOS test native
+    }
+    
+    if (Platform.isAndroid) {
+      return 'ca-app-pub-3766918890031293/9842737864';
+    } else if (Platform.isIOS) {
+      return 'ca-app-pub-3940256099942544/3986624511';
     }
     throw UnsupportedError('Unsupported platform');
   }

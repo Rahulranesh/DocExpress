@@ -21,6 +21,13 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
+        isCoreLibraryDesugaringEnabled = true
+    }
+
+    packagingOptions {
+        resources {
+            excludes += setOf("META-INF/DEPENDENCIES")
+        }
     }
 
     kotlinOptions {
@@ -61,4 +68,9 @@ android {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.0.4")
+    implementation("com.google.android.gms:play-services-ads:23.6.0")
 }

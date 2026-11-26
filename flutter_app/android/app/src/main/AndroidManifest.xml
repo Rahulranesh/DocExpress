@@ -7,10 +7,9 @@
         android:maxSdkVersion="32"
         tools:replace="android:maxSdkVersion" />
     
-    <!-- Android 13+ (API 33+) Granular Media Permissions -->
-    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
-    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
-    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
+    <!-- Google Play Photo & Video Picker Compliance: Remove broad media permissions -->
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" tools:node="remove" />
+    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" tools:node="remove" />
 
     <!-- Internet and Network Permissions -->
     <uses-permission android:name="android.permission.INTERNET" />
@@ -37,12 +36,11 @@
     <!-- Advertising ID Permission (required for Android 13+) -->
     <uses-permission android:name="com.google.android.gms.permission.AD_ID" />
 
-    <!-- Query all packages (for file sharing and opening) -->
-    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" 
-        tools:ignore="QueryAllPackagesPermission" />
+    <!-- Google Play Billing Permission -->
+    <uses-permission android:name="com.android.vending.BILLING" />
 
     <application
-        android:label="DocXpress"
+        android:label="Docxpress"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
@@ -76,7 +74,7 @@
         <!-- AdMob App ID -->
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
-            android:value="ca-app-pub-1969259760721536~7986171617"/>
+            android:value="ca-app-pub-3766918890031293~8645206262"/>
     </application>
     <!-- Required to query activities that can process text, see:
          https://developer.android.com/training/package-visibility and

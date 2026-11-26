@@ -21,6 +21,7 @@ import '../../services/app_update_service.dart';
 import '../../widgets/app_logo.dart';
 import '../../widgets/in_app_update_sheet.dart';
 import '../../widgets/instrument_widgets.dart';
+import '../../widgets/native_ad_card.dart';
 import '../../widgets/pro_paywall_modal.dart';
 import '../../widgets/whats_new_sheet.dart';
 
@@ -813,6 +814,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   ),
                 ),
               ),
+
+              // ── Native Ad Slot (Android Free Users) ───────────────────
+              if (!isPro && !Platform.isIOS)
+                const SliverToBoxAdapter(
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(kGutter, 14, kGutter, 0),
+                    child: NativeAdCard(),
+                  ),
+                ),
 
               // ── Recent Section ──────────────────────────────────────────
               SliverToBoxAdapter(
