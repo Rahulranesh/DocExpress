@@ -78,8 +78,8 @@ class AppUpdateService {
       return PackageInfo(
         appName: 'Docxpress',
         packageName: defaultBundleId,
-        version: '1.0.12',
-        buildNumber: '31',
+        version: '1.0.14',
+        buildNumber: '33',
         buildSignature: '',
       );
     }
