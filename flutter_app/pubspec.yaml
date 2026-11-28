@@ -1,7 +1,7 @@
 name: docxpress
 description: Scan, convert, compress & edit PDFs, images & documents. Fast & easy document management app.
 publish_to: 'none'
-version: 1.0.14+33
+version: 1.0.15+34
 
 environment:
   sdk: '>=3.0.0 <4.0.0'
