@@ -44,7 +44,7 @@ class AdMobService {
     if (Platform.isAndroid) {
       return 'ca-app-pub-3766918890031293/9842737864';
     } else if (Platform.isIOS) {
-      return 'ca-app-pub-3940256099942544/3986624511';
+      return 'ca-app-pub-3766918890031293/6378398909';
     }
     throw UnsupportedError('Unsupported platform');
   }

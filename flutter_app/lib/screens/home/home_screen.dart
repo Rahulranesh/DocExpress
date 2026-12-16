@@ -815,8 +815,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 ),
               ),
 
-              // ── Native Ad Slot (Android Free Users) ───────────────────
-              if (!isPro && !Platform.isIOS)
+              // ── Native Ad Slot (iOS + Android Free Users) ──────────────
+              if (Platform.isIOS || !isPro)
                 const SliverToBoxAdapter(
                   child: Padding(
                     padding: EdgeInsets.fromLTRB(kGutter, 14, kGutter, 0),

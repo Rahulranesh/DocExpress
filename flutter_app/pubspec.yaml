@@ -1,7 +1,7 @@
 name: docxpress
 description: Scan, convert, compress & edit PDFs, images & documents. Fast & easy document management app.
 publish_to: 'none'
-version: 1.0.15+34
+version: 1.0.16+35
 
 environment:
   sdk: '>=3.0.0 <4.0.0'
@@ -116,6 +116,8 @@ flutter_launcher_icons:
   adaptive_icon_foreground: "assets/icons/app_icon_foreground.png"
 
 flutter:
+  config:
+    enable-swift-package-manager: false
   uses-material-design: true
 
   assets:

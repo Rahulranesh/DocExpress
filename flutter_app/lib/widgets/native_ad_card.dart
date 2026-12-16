@@ -30,9 +30,6 @@ class _NativeAdCardState extends ConsumerState<NativeAdCard> {
   }
 
   void _loadNativeAd() {
-    // Only show ads on Android for non-PRO users
-    if (Platform.isIOS) return;
-
     _nativeAd = NativeAd(
       adUnitId: AdMobService.nativeAdUnitId,
       factoryId: 'listTile',
@@ -69,7 +66,7 @@ class _NativeAdCardState extends ConsumerState<NativeAdCard> {
   @override
   Widget build(BuildContext context) {
     final isPro = ref.watch(premiumProvider).isPro;
-    if (isPro || Platform.isIOS || _hasFailed || !_isAdLoaded || _nativeAd == null) {
+    if ((!Platform.isIOS && isPro) || _hasFailed || !_isAdLoaded || _nativeAd == null) {
       return const SizedBox.shrink();
     }
 

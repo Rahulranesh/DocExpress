@@ -291,7 +291,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             FutureBuilder<PackageInfo>(
               future: AppUpdateService.instance.getPackageInfo(),
               builder: (context, snapshot) {
-                final v = snapshot.data?.version ?? '1.0.15';
+                final v = snapshot.data?.version ?? '1.0.16';
                 final b = snapshot.data?.buildNumber ?? '31';
                 return Center(
                   child: Text(
