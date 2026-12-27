@@ -6,11 +6,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/localization/app_translations.dart';
 import '../../core/theme/app_theme.dart';
 import '../../providers/providers.dart';
+import '../../providers/premium_provider.dart';
 import '../../providers/theme_provider.dart';
 import '../../repositories/offline_conversion_repository.dart';
 import '../../widgets/common_widgets.dart';
+import '../../widgets/instrument_widgets.dart';
 
 class ImageTransformScreen extends ConsumerStatefulWidget {
   const ImageTransformScreen({super.key});
@@ -60,6 +63,9 @@ class _ImageTransformScreenState extends ConsumerState<ImageTransformScreen> {
       return;
     }
 
+    final allowed = context.checkAndEnforceUsage(ref, 'transform', onSuccess: () {});
+    if (!allowed) return;
+
     setState(() {
       _isProcessing = true;
     });
@@ -67,7 +73,6 @@ class _ImageTransformScreenState extends ConsumerState<ImageTransformScreen> {
     try {
       final conversionRepo = ref.read(conversionRepositoryProvider);
       
-      // Handle different transform types with the new API
       ConversionResult result;
       
       switch (_transformType) {
@@ -129,9 +134,9 @@ class _ImageTransformScreenState extends ConsumerState<ImageTransformScreen> {
       SnackBar(
         content: Text(message),
         backgroundColor:
-            isSuccess ? AppTheme.successColor : AppTheme.errorColor,
+            isSuccess ? AppTheme.successColor : Tone.danger,
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
         margin: const EdgeInsets.all(16),
       ),
     );
@@ -144,76 +149,56 @@ class _ImageTransformScreenState extends ConsumerState<ImageTransformScreen> {
     ref.watch(colorPaletteProvider);
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text(
-          'Transform Image',
-          style: TextStyle(fontWeight: FontWeight.bold),
-        ),
-        centerTitle: true,
-        leading: IconButton(
-          onPressed: () => context.pop(),
-          icon: const Icon(Icons.arrow_back_rounded),
-        ),
+      backgroundColor: isDark ? Tone.darkCanvas : Tone.canvas,
+      appBar: GrowwAppBar(
+        title: ref.tr('tool_transform'),
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // File selection
+            // File selection area
             _buildFileSelectionArea(theme, isDark),
-            const SizedBox(height: 24),
+            const SizedBox(height: 16),
 
             // Transform type selector
             _buildTransformTypeSelector(theme, isDark),
-            const SizedBox(height: 24),
+            const SizedBox(height: 16),
 
             // Options based on transform type
             _buildTransformOptions(theme, isDark),
-
-            const SizedBox(height: 32),
-
-            // Process button
-            PrimaryButton(
-              text: 'Transform Image',
-              icon: Icons.transform_rounded,
-              isLoading: _isProcessing,
-              onPressed: _selectedFilePath != null ? _processImage : null,
-            ).animate().fadeIn(delay: 400.ms, duration: 300.ms),
           ],
         ),
       ),
+      bottomNavigationBar: _buildBottomBar(theme, isDark),
     );
   }
 
   Widget _buildFileSelectionArea(ThemeData theme, bool isDark) {
+    final surfaceColor = isDark ? Tone.darkSurface : Tone.surface;
+    final lineStrong = isDark ? Tone.darkLineStrong : Tone.lineStrong;
+    final inkColor = isDark ? Tone.darkInk : Tone.ink;
+    final ink2Color = isDark ? Tone.darkInk2 : Tone.ink2;
+
     return GestureDetector(
       onTap: _pickImage,
       child: Container(
         width: double.infinity,
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: isDark ? AppTheme.darkSurface : AppTheme.lightSurface,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: _selectedFilePath != null
-                ? theme.colorScheme.primary
-                : isDark
-                    ? AppTheme.darkDivider
-                    : AppTheme.lightDivider,
-            width: _selectedFilePath != null ? 2 : 1,
-            strokeAlign: BorderSide.strokeAlignInside,
-          ),
+          color: surfaceColor,
+          borderRadius: BorderRadius.circular(kRadius),
+          border: Border.all(color: lineStrong, width: 1.0),
         ),
         child: Column(
           children: [
-            // Show actual image preview when selected
             if (_selectedFilePath != null)
               ClipRRect(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(4),
                 child: Container(
                   constraints: const BoxConstraints(
-                    maxHeight: 200,
+                    maxHeight: 180,
                     maxWidth: double.infinity,
                   ),
                   child: Image.file(
@@ -221,12 +206,12 @@ class _ImageTransformScreenState extends ConsumerState<ImageTransformScreen> {
                     fit: BoxFit.contain,
                     errorBuilder: (context, error, stackTrace) {
                       return Container(
-                        height: 150,
-                        color: Colors.grey.withOpacity(0.2),
+                        height: 120,
+                        color: isDark ? Tone.darkCanvas : Tone.canvas,
                         child: Icon(
                           Icons.broken_image_rounded,
-                          size: 48,
-                          color: theme.colorScheme.error,
+                          size: 40,
+                          color: Tone.danger,
                         ),
                       );
                     },
@@ -235,90 +220,89 @@ class _ImageTransformScreenState extends ConsumerState<ImageTransformScreen> {
               )
             else
               Container(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: theme.colorScheme.primary.withOpacity(0.1),
+                  color: Tone.signal.withOpacity(0.08),
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
                   Icons.add_photo_alternate_rounded,
-                  size: 48,
-                  color: theme.colorScheme.primary,
+                  size: 36,
+                  color: Tone.signal,
                 ),
               ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 12),
             Text(
               _selectedFileName ?? 'Select an Image',
-              style: theme.textTheme.titleMedium?.copyWith(
+              style: TextStyle(
+                fontSize: 14,
                 fontWeight: FontWeight.w600,
+                color: inkColor,
               ),
               textAlign: TextAlign.center,
-              maxLines: 2,
+              maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 4),
             Text(
               _selectedFilePath != null
                   ? 'Tap to change image'
                   : 'Tap to select an image file',
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: isDark
-                    ? AppTheme.darkTextSecondary
-                    : AppTheme.lightTextSecondary,
+              style: TextStyle(
+                fontSize: 12,
+                color: ink2Color,
               ),
             ),
           ],
         ),
       ),
-    ).animate().fadeIn(duration: 300.ms).slideY(begin: 0.1);
+    );
   }
 
   Widget _buildTransformTypeSelector(ThemeData theme, bool isDark) {
+    final inkColor = isDark ? Tone.darkInk : Tone.ink;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           'Transform Type',
-          style: theme.textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.bold,
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            color: inkColor,
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 8),
         Row(
           children: [
             Expanded(
-              child: _TransformTypeOption(
-                title: 'Resize',
-                icon: Icons.photo_size_select_large_rounded,
+              child: InstrumentChip(
+                label: 'Resize',
                 isSelected: _transformType == 'resize',
                 onTap: () => setState(() => _transformType = 'resize'),
-                isDark: isDark,
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: 8),
             Expanded(
-              child: _TransformTypeOption(
-                title: 'Rotate',
-                icon: Icons.rotate_right_rounded,
+              child: InstrumentChip(
+                label: 'Rotate',
                 isSelected: _transformType == 'rotate',
                 onTap: () => setState(() => _transformType = 'rotate'),
-                isDark: isDark,
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: 8),
             Expanded(
-              child: _TransformTypeOption(
-                title: 'Crop',
-                icon: Icons.crop_rounded,
+              child: InstrumentChip(
+                label: 'Crop',
                 isSelected: _transformType == 'crop',
                 onTap: () => setState(() => _transformType = 'crop'),
-                isDark: isDark,
               ),
             ),
           ],
         ),
       ],
-    ).animate().fadeIn(delay: 200.ms, duration: 300.ms);
+    );
   }
 
   Widget _buildTransformOptions(ThemeData theme, bool isDark) {
@@ -335,505 +319,320 @@ class _ImageTransformScreenState extends ConsumerState<ImageTransformScreen> {
   }
 
   Widget _buildResizeOptions(ThemeData theme, bool isDark) {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: isDark ? AppTheme.darkSurface : AppTheme.lightSurface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: isDark ? AppTheme.darkDivider : AppTheme.lightDivider,
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Resize Options',
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const SizedBox(height: 20),
+    final inkColor = isDark ? Tone.darkInk : Tone.ink;
+    final ink2Color = isDark ? Tone.darkInk2 : Tone.ink2;
 
-          // Width slider
-          Text(
-            'Width: $_resizeWidth px',
-            style: theme.textTheme.bodyMedium,
-          ),
-          Slider(
-            value: _resizeWidth.toDouble(),
-            min: 100,
-            max: 4000,
-            divisions: 39,
-            onChanged: (value) {
-              setState(() {
-                _resizeWidth = value.toInt();
-                if (_maintainAspectRatio) {
-                  _resizeHeight = (_resizeWidth * 0.75).toInt();
-                }
-              });
-            },
-          ),
-
-          const SizedBox(height: 12),
-
-          // Height slider
-          Text(
-            'Height: $_resizeHeight px',
-            style: theme.textTheme.bodyMedium,
-          ),
-          Slider(
-            value: _resizeHeight.toDouble(),
-            min: 100,
-            max: 4000,
-            divisions: 39,
-            onChanged: _maintainAspectRatio
-                ? null
-                : (value) {
+    return ListGroup(
+      children: [
+        Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Resize Dimensions',
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: inkColor,
+                ),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                'Width: $_resizeWidth px',
+                style: TextStyle(fontSize: 13, color: inkColor, fontWeight: FontWeight.w500),
+              ),
+              SliderTheme(
+                data: SliderTheme.of(context).copyWith(
+                  trackHeight: 4,
+                  thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 8),
+                  activeTrackColor: Tone.signal,
+                  inactiveTrackColor: isDark ? Tone.darkLine : Tone.line,
+                  thumbColor: Tone.signal,
+                ),
+                child: Slider(
+                  value: _resizeWidth.toDouble(),
+                  min: 100,
+                  max: 4000,
+                  divisions: 39,
+                  onChanged: (value) {
                     setState(() {
-                      _resizeHeight = value.toInt();
+                      _resizeWidth = value.toInt();
+                      if (_maintainAspectRatio) {
+                        _resizeHeight = (_resizeWidth * 0.75).toInt();
+                      }
                     });
                   },
-          ),
-
-          const SizedBox(height: 12),
-
-          // Maintain aspect ratio
-          SwitchListTile(
-            title: const Text('Maintain Aspect Ratio'),
-            value: _maintainAspectRatio,
-            onChanged: (value) {
-              setState(() {
-                _maintainAspectRatio = value;
-              });
-            },
-            contentPadding: EdgeInsets.zero,
-          ),
-
-          const SizedBox(height: 16),
-
-          // Preset sizes
-          Text(
-            'Presets',
-            style: theme.textTheme.bodyMedium?.copyWith(
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              _PresetChip(
-                label: '640×480',
-                onTap: () => setState(() {
-                  _resizeWidth = 640;
-                  _resizeHeight = 480;
-                }),
+                ),
               ),
-              _PresetChip(
-                label: '1280×720',
-                onTap: () => setState(() {
-                  _resizeWidth = 1280;
-                  _resizeHeight = 720;
-                }),
+              const SizedBox(height: 8),
+              Text(
+                'Height: $_resizeHeight px',
+                style: TextStyle(fontSize: 13, color: inkColor, fontWeight: FontWeight.w500),
               ),
-              _PresetChip(
-                label: '1920×1080',
-                onTap: () => setState(() {
-                  _resizeWidth = 1920;
-                  _resizeHeight = 1080;
-                }),
+              SliderTheme(
+                data: SliderTheme.of(context).copyWith(
+                  trackHeight: 4,
+                  thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 8),
+                  activeTrackColor: Tone.signal,
+                  inactiveTrackColor: isDark ? Tone.darkLine : Tone.line,
+                  thumbColor: Tone.signal,
+                ),
+                child: Slider(
+                  value: _resizeHeight.toDouble(),
+                  min: 100,
+                  max: 4000,
+                  divisions: 39,
+                  onChanged: _maintainAspectRatio
+                      ? null
+                      : (value) {
+                          setState(() {
+                            _resizeHeight = value.toInt();
+                          });
+                        },
+                ),
               ),
-              _PresetChip(
-                label: '2560×1440',
-                onTap: () => setState(() {
-                  _resizeWidth = 2560;
-                  _resizeHeight = 1440;
-                }),
+              const SizedBox(height: 8),
+              SwitchListTile(
+                title: Text(
+                  'Maintain Aspect Ratio',
+                  style: TextStyle(fontSize: 13.5, color: inkColor),
+                ),
+                value: _maintainAspectRatio,
+                activeColor: Tone.signal,
+                onChanged: (value) => setState(() => _maintainAspectRatio = value),
+                contentPadding: EdgeInsets.zero,
+              ),
+              const SizedBox(height: 12),
+              Text(
+                'Presets',
+                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: inkColor),
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  _presetChip('640×480', 640, 480),
+                  _presetChip('1280×720', 1280, 720),
+                  _presetChip('1920×1080', 1920, 1080),
+                  _presetChip('2560×1440', 2560, 1440),
+                ],
               ),
             ],
           ),
-        ],
-      ),
-    ).animate().fadeIn(delay: 300.ms, duration: 300.ms);
+        ),
+      ],
+    );
+  }
+
+  Widget _presetChip(String label, int w, int h) {
+    final isSelected = _resizeWidth == w && _resizeHeight == h;
+    return InstrumentChip(
+      label: label,
+      isSelected: isSelected,
+      onTap: () => setState(() {
+        _resizeWidth = w;
+        _resizeHeight = h;
+      }),
+    );
   }
 
   Widget _buildRotateOptions(ThemeData theme, bool isDark) {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: isDark ? AppTheme.darkSurface : AppTheme.lightSurface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: isDark ? AppTheme.darkDivider : AppTheme.lightDivider,
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Rotation Options',
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const SizedBox(height: 20),
+    final inkColor = isDark ? Tone.darkInk : Tone.ink;
 
-          // Rotation angle display
-          Center(
-            child: Container(
-              padding: const EdgeInsets.all(24),
-              decoration: BoxDecoration(
-                color: theme.colorScheme.primary.withOpacity(0.1),
-                shape: BoxShape.circle,
-              ),
-              child: Transform.rotate(
-                angle: _rotationAngle * 3.14159 / 180,
-                child: Icon(
-                  Icons.image_rounded,
-                  size: 64,
-                  color: theme.colorScheme.primary,
+    return ListGroup(
+      children: [
+        Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Rotation Settings',
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: inkColor,
                 ),
               ),
-            ),
-          ),
-
-          const SizedBox(height: 20),
-
-          // Angle slider
-          Text(
-            'Angle: $_rotationAngle°',
-            style: theme.textTheme.bodyMedium,
-          ),
-          Slider(
-            value: _rotationAngle.toDouble(),
-            min: 0,
-            max: 360,
-            divisions: 72,
-            onChanged: (value) {
-              setState(() {
-                _rotationAngle = value.toInt();
-              });
-            },
-          ),
-
-          const SizedBox(height: 16),
-
-          // Quick rotation buttons
-          Text(
-            'Quick Rotate',
-            style: theme.textTheme.bodyMedium?.copyWith(
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            children: [
-              _RotateButton(
-                angle: 90,
-                icon: Icons.rotate_90_degrees_cw_rounded,
-                onTap: () => setState(() => _rotationAngle = 90),
-                isSelected: _rotationAngle == 90,
+              const SizedBox(height: 16),
+              Center(
+                child: Container(
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    color: Tone.signal.withOpacity(0.08),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Transform.rotate(
+                    angle: _rotationAngle * 3.14159 / 180,
+                    child: Icon(
+                      Icons.image_rounded,
+                      size: 48,
+                      color: Tone.signal,
+                    ),
+                  ),
+                ),
               ),
-              _RotateButton(
-                angle: 180,
-                icon: Icons.rotate_right_rounded,
-                onTap: () => setState(() => _rotationAngle = 180),
-                isSelected: _rotationAngle == 180,
+              const SizedBox(height: 16),
+              Text(
+                'Angle: $_rotationAngle°',
+                style: TextStyle(fontSize: 13, color: inkColor, fontWeight: FontWeight.w500),
               ),
-              _RotateButton(
-                angle: 270,
-                icon: Icons.rotate_90_degrees_ccw_rounded,
-                onTap: () => setState(() => _rotationAngle = 270),
-                isSelected: _rotationAngle == 270,
+              SliderTheme(
+                data: SliderTheme.of(context).copyWith(
+                  trackHeight: 4,
+                  thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 8),
+                  activeTrackColor: Tone.signal,
+                  inactiveTrackColor: isDark ? Tone.darkLine : Tone.line,
+                  thumbColor: Tone.signal,
+                ),
+                child: Slider(
+                  value: _rotationAngle.toDouble(),
+                  min: 0,
+                  max: 360,
+                  divisions: 72,
+                  onChanged: (value) => setState(() => _rotationAngle = value.toInt()),
+                ),
+              ),
+              const SizedBox(height: 12),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  InstrumentChip(
+                    label: '90° CW',
+                    isSelected: _rotationAngle == 90,
+                    onTap: () => setState(() => _rotationAngle = 90),
+                  ),
+                  InstrumentChip(
+                    label: '180°',
+                    isSelected: _rotationAngle == 180,
+                    onTap: () => setState(() => _rotationAngle = 180),
+                  ),
+                  InstrumentChip(
+                    label: '270° CCW',
+                    isSelected: _rotationAngle == 270,
+                    onTap: () => setState(() => _rotationAngle = 270),
+                  ),
+                ],
               ),
             ],
           ),
-        ],
-      ),
-    ).animate().fadeIn(delay: 300.ms, duration: 300.ms);
+        ),
+      ],
+    );
   }
 
   Widget _buildCropOptions(ThemeData theme, bool isDark) {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: isDark ? AppTheme.darkSurface : AppTheme.lightSurface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: isDark ? AppTheme.darkDivider : AppTheme.lightDivider,
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Crop Options',
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const SizedBox(height: 20),
+    final inkColor = isDark ? Tone.darkInk : Tone.ink;
 
-          // Position X
-          Text(
-            'Start X: $_cropX px',
-            style: theme.textTheme.bodyMedium,
-          ),
-          Slider(
-            value: _cropX.toDouble(),
-            min: 0,
-            max: 1000,
-            divisions: 100,
-            onChanged: (value) {
-              setState(() {
-                _cropX = value.toInt();
-              });
-            },
-          ),
-
-          // Position Y
-          Text(
-            'Start Y: $_cropY px',
-            style: theme.textTheme.bodyMedium,
-          ),
-          Slider(
-            value: _cropY.toDouble(),
-            min: 0,
-            max: 1000,
-            divisions: 100,
-            onChanged: (value) {
-              setState(() {
-                _cropY = value.toInt();
-              });
-            },
-          ),
-
-          // Crop Width
-          Text(
-            'Width: $_cropWidth px',
-            style: theme.textTheme.bodyMedium,
-          ),
-          Slider(
-            value: _cropWidth.toDouble(),
-            min: 50,
-            max: 2000,
-            divisions: 39,
-            onChanged: (value) {
-              setState(() {
-                _cropWidth = value.toInt();
-              });
-            },
-          ),
-
-          // Crop Height
-          Text(
-            'Height: $_cropHeight px',
-            style: theme.textTheme.bodyMedium,
-          ),
-          Slider(
-            value: _cropHeight.toDouble(),
-            min: 50,
-            max: 2000,
-            divisions: 39,
-            onChanged: (value) {
-              setState(() {
-                _cropHeight = value.toInt();
-              });
-            },
-          ),
-
-          const SizedBox(height: 16),
-
-          // Aspect ratio presets
-          Text(
-            'Aspect Ratio Presets',
-            style: theme.textTheme.bodyMedium?.copyWith(
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
+    return ListGroup(
+      children: [
+        Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _PresetChip(
-                label: '1:1',
-                onTap: () => setState(() {
-                  _cropWidth = 500;
-                  _cropHeight = 500;
-                }),
+              Text(
+                'Crop Bounds',
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: inkColor,
+                ),
               ),
-              _PresetChip(
-                label: '4:3',
-                onTap: () => setState(() {
-                  _cropWidth = 800;
-                  _cropHeight = 600;
-                }),
+              const SizedBox(height: 12),
+              Text('Start X: $_cropX px', style: TextStyle(fontSize: 13, color: inkColor)),
+              SliderTheme(
+                data: SliderTheme.of(context).copyWith(
+                  trackHeight: 4,
+                  thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 8),
+                  activeTrackColor: Tone.signal,
+                  inactiveTrackColor: isDark ? Tone.darkLine : Tone.line,
+                  thumbColor: Tone.signal,
+                ),
+                child: Slider(
+                  value: _cropX.toDouble(),
+                  min: 0,
+                  max: 1000,
+                  divisions: 100,
+                  onChanged: (value) => setState(() => _cropX = value.toInt()),
+                ),
               ),
-              _PresetChip(
-                label: '16:9',
-                onTap: () => setState(() {
-                  _cropWidth = 1600;
-                  _cropHeight = 900;
-                }),
+              Text('Start Y: $_cropY px', style: TextStyle(fontSize: 13, color: inkColor)),
+              SliderTheme(
+                data: SliderTheme.of(context).copyWith(
+                  trackHeight: 4,
+                  thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 8),
+                  activeTrackColor: Tone.signal,
+                  inactiveTrackColor: isDark ? Tone.darkLine : Tone.line,
+                  thumbColor: Tone.signal,
+                ),
+                child: Slider(
+                  value: _cropY.toDouble(),
+                  min: 0,
+                  max: 1000,
+                  divisions: 100,
+                  onChanged: (value) => setState(() => _cropY = value.toInt()),
+                ),
               ),
-              _PresetChip(
-                label: '3:2',
-                onTap: () => setState(() {
-                  _cropWidth = 900;
-                  _cropHeight = 600;
-                }),
+              Text('Width: $_cropWidth px', style: TextStyle(fontSize: 13, color: inkColor)),
+              SliderTheme(
+                data: SliderTheme.of(context).copyWith(
+                  trackHeight: 4,
+                  thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 8),
+                  activeTrackColor: Tone.signal,
+                  inactiveTrackColor: isDark ? Tone.darkLine : Tone.line,
+                  thumbColor: Tone.signal,
+                ),
+                child: Slider(
+                  value: _cropWidth.toDouble(),
+                  min: 50,
+                  max: 2000,
+                  divisions: 39,
+                  onChanged: (value) => setState(() => _cropWidth = value.toInt()),
+                ),
+              ),
+              Text('Height: $_cropHeight px', style: TextStyle(fontSize: 13, color: inkColor)),
+              SliderTheme(
+                data: SliderTheme.of(context).copyWith(
+                  trackHeight: 4,
+                  thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 8),
+                  activeTrackColor: Tone.signal,
+                  inactiveTrackColor: isDark ? Tone.darkLine : Tone.line,
+                  thumbColor: Tone.signal,
+                ),
+                child: Slider(
+                  value: _cropHeight.toDouble(),
+                  min: 50,
+                  max: 2000,
+                  divisions: 39,
+                  onChanged: (value) => setState(() => _cropHeight = value.toInt()),
+                ),
               ),
             ],
           ),
-        ],
-      ),
-    ).animate().fadeIn(delay: 300.ms, duration: 300.ms);
-  }
-}
-
-class _TransformTypeOption extends StatelessWidget {
-  final String title;
-  final IconData icon;
-  final bool isSelected;
-  final VoidCallback onTap;
-  final bool isDark;
-
-  const _TransformTypeOption({
-    required this.title,
-    required this.icon,
-    required this.isSelected,
-    required this.onTap,
-    required this.isDark,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(vertical: 16),
-        decoration: BoxDecoration(
-          color: isSelected
-              ? theme.colorScheme.primary.withOpacity(0.1)
-              : isDark
-                  ? AppTheme.darkSurface
-                  : AppTheme.lightSurface,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: isSelected
-                ? theme.colorScheme.primary
-                : isDark
-                    ? AppTheme.darkDivider
-                    : AppTheme.lightDivider,
-            width: isSelected ? 2 : 1,
-          ),
         ),
-        child: Column(
-          children: [
-            Icon(
-              icon,
-              color: isSelected
-                  ? theme.colorScheme.primary
-                  : isDark
-                      ? AppTheme.darkTextSecondary
-                      : AppTheme.lightTextSecondary,
-              size: 28,
-            ),
-            const SizedBox(height: 8),
-            Text(
-              title,
-              style: theme.textTheme.bodySmall?.copyWith(
-                fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-                color: isSelected
-                    ? theme.colorScheme.primary
-                    : isDark
-                        ? AppTheme.darkTextSecondary
-                        : AppTheme.lightTextSecondary,
-              ),
-            ),
-          ],
-        ),
-      ),
+      ],
     );
   }
-}
 
-class _PresetChip extends StatelessWidget {
-  final String label;
-  final VoidCallback onTap;
+  Widget _buildBottomBar(ThemeData theme, bool isDark) {
+    final surfaceColor = isDark ? Tone.darkSurface : Tone.surface;
+    final dividerColor = isDark ? Tone.darkLine : Tone.line;
 
-  const _PresetChip({
-    required this.label,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return ActionChip(
-      label: Text(label),
-      onPressed: onTap,
-      backgroundColor: theme.colorScheme.primary.withOpacity(0.1),
-      labelStyle: TextStyle(
-        color: theme.colorScheme.primary,
-        fontWeight: FontWeight.w500,
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: surfaceColor,
+        border: Border(top: BorderSide(color: dividerColor, width: 1.0)),
       ),
-    );
-  }
-}
-
-class _RotateButton extends StatelessWidget {
-  final int angle;
-  final IconData icon;
-  final VoidCallback onTap;
-  final bool isSelected;
-
-  const _RotateButton({
-    required this.angle,
-    required this.icon,
-    required this.onTap,
-    required this.isSelected,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-        decoration: BoxDecoration(
-          color: isSelected
-              ? theme.colorScheme.primary
-              : theme.colorScheme.primary.withOpacity(0.1),
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Column(
-          children: [
-            Icon(
-              icon,
-              color: isSelected ? Colors.white : theme.colorScheme.primary,
-              size: 28,
-            ),
-            const SizedBox(height: 4),
-            Text(
-              '$angle°',
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: isSelected ? Colors.white : theme.colorScheme.primary,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ],
+      child: SafeArea(
+        child: PrimaryButton(
+          text: 'Transform Image',
+          icon: Icons.transform_rounded,
+          isLoading: _isProcessing,
+          onPressed: _selectedFilePath != null ? _processImage : null,
         ),
       ),
     );

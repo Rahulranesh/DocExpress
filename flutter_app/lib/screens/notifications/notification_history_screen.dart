@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/app_theme.dart';
+import '../../widgets/instrument_widgets.dart';
 
 /// Notification history screen
 class NotificationHistoryScreen extends ConsumerWidget {
@@ -10,15 +11,15 @@ class NotificationHistoryScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final ink2Color = isDark ? Tone.darkInk2 : Tone.ink2;
 
     return Scaffold(
-      backgroundColor: isDark ? AppTheme.darkBackground : AppTheme.lightBackground,
-      appBar: AppBar(
-        title: const Text('Notification History'),
-        backgroundColor: isDark ? AppTheme.darkSurface : AppTheme.lightSurface,
+      backgroundColor: isDark ? Tone.darkCanvas : Tone.canvas,
+      appBar: GrowwAppBar(
+        title: 'Notification History',
         actions: [
           IconButton(
-            icon: const Icon(Icons.delete_sweep_rounded),
+            icon: Icon(Icons.delete_sweep_rounded, color: ink2Color, size: 20),
             onPressed: () => _showClearDialog(context),
             tooltip: 'Clear all',
           ),
@@ -29,30 +30,33 @@ class NotificationHistoryScreen extends ConsumerWidget {
   }
 
   Widget _buildBody(BuildContext context, bool isDark) {
-    // TODO: Implement notification history from local storage
+    final inkColor = isDark ? Tone.darkInk : Tone.ink;
+    final ink2Color = isDark ? Tone.darkInk2 : Tone.ink2;
+
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Icon(
             Icons.notifications_none_rounded,
-            size: 80,
-            color: isDark ? Colors.white24 : Colors.black26,
+            size: 64,
+            color: ink2Color,
           ),
           const SizedBox(height: 16),
           Text(
             'No notification history yet',
             style: TextStyle(
-              fontSize: 18,
-              color: isDark ? Colors.white70 : Colors.black54,
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+              color: inkColor,
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 4),
           Text(
             'Notifications will appear here',
             style: TextStyle(
-              fontSize: 14,
-              color: isDark ? Colors.white38 : Colors.black38,
+              fontSize: 13,
+              color: ink2Color,
             ),
           ),
         ],
@@ -61,25 +65,29 @@ class NotificationHistoryScreen extends ConsumerWidget {
   }
 
   void _showClearDialog(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Clear History'),
-        content: const Text('Are you sure you want to clear all notification history?'),
+        backgroundColor: isDark ? Tone.darkSurface : Tone.surface,
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(kRadius))),
+        title: Text('Clear History', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: isDark ? Tone.darkInk : Tone.ink)),
+        content: Text('Are you sure you want to clear all notification history?', style: TextStyle(fontSize: 13.5, color: isDark ? Tone.darkInk2 : Tone.ink2)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            child: Text('Cancel', style: TextStyle(color: isDark ? Tone.darkInk2 : Tone.ink2)),
           ),
           TextButton(
             onPressed: () {
-              // TODO: Clear notification history
               Navigator.pop(context);
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(content: Text('Notification history cleared')),
               );
             },
-            child: const Text('Clear'),
+            child: Text('Clear', style: TextStyle(color: Tone.danger, fontWeight: FontWeight.w600)),
           ),
         ],
       ),

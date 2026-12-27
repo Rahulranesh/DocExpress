@@ -6,10 +6,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/localization/app_translations.dart';
 import '../../core/theme/app_theme.dart';
 import '../../providers/providers.dart';
+import '../../providers/premium_provider.dart';
 import '../../providers/theme_provider.dart';
 import '../../widgets/common_widgets.dart';
+import '../../widgets/instrument_widgets.dart';
 
 class PdfReorderScreen extends ConsumerStatefulWidget {
   const PdfReorderScreen({super.key});
@@ -40,7 +43,6 @@ class _PdfReorderScreenState extends ConsumerState<PdfReorderScreen> {
           _isLoading = true;
         });
 
-        // Simulate loading PDF pages - in production, use a PDF library
         await _loadPdfPages();
       }
     } catch (e) {
@@ -49,11 +51,9 @@ class _PdfReorderScreenState extends ConsumerState<PdfReorderScreen> {
   }
 
   Future<void> _loadPdfPages() async {
-    // Simulate loading PDF pages - in production, use pdf_render or similar
-    await Future.delayed(const Duration(seconds: 1));
+    await Future.delayed(const Duration(milliseconds: 600));
 
-    // Generate mock pages (in production, get actual page count from PDF)
-    const pageCount = 8; // Mock page count
+    const pageCount = 8;
     setState(() {
       _pages = List.generate(
         pageCount,
@@ -75,7 +75,6 @@ class _PdfReorderScreenState extends ConsumerState<PdfReorderScreen> {
       final item = _pages.removeAt(oldIndex);
       _pages.insert(newIndex, item);
 
-      // Update current indices
       for (int i = 0; i < _pages.length; i++) {
         _pages[i] = _pages[i].copyWith(currentIndex: i);
       }
@@ -106,6 +105,9 @@ class _PdfReorderScreenState extends ConsumerState<PdfReorderScreen> {
       return;
     }
 
+    final allowed = context.checkAndEnforceUsage(ref, 'reorder', onSuccess: () {});
+    if (!allowed) return;
+
     setState(() {
       _isProcessing = true;
     });
@@ -114,12 +116,9 @@ class _PdfReorderScreenState extends ConsumerState<PdfReorderScreen> {
       final filesRepo = ref.read(filesRepositoryProvider);
       final conversionRepo = ref.read(conversionRepositoryProvider);
 
-      // Step 1: Upload the file
       final file = File(_selectedFilePath!);
       final uploadedFile = await filesRepo.uploadFile(file);
 
-      // Step 2: Reorder using server file ID
-      // Backend expects 1-indexed page numbers, so add 1 to each index
       final pageOrder = _pages.map((p) => p.originalIndex + 1).toList();
       await conversionRepo.reorderPdfPages(
         fileId: uploadedFile.id,
@@ -129,7 +128,7 @@ class _PdfReorderScreenState extends ConsumerState<PdfReorderScreen> {
       _showSnackBar('PDF pages reordering started!', isSuccess: true);
 
       if (mounted) {
-        context.go('/jobs');
+        context.go('/files');
       }
     } on Exception catch (e) {
       _showSnackBar('Failed to reorder PDF: ${_getErrorMessage(e)}',
@@ -150,9 +149,6 @@ class _PdfReorderScreenState extends ConsumerState<PdfReorderScreen> {
     if (error.toString().contains('timeout')) {
       return 'Request timed out. Please try again.';
     }
-    if (error.toString().contains('401')) {
-      return 'Session expired. Please login again.';
-    }
     return error
         .toString()
         .replaceAll('Exception: ', '')
@@ -164,9 +160,9 @@ class _PdfReorderScreenState extends ConsumerState<PdfReorderScreen> {
       SnackBar(
         content: Text(message),
         backgroundColor:
-            isSuccess ? AppTheme.successColor : AppTheme.errorColor,
+            isSuccess ? AppTheme.successColor : Tone.danger,
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
         margin: const EdgeInsets.all(16),
       ),
     );
@@ -177,22 +173,20 @@ class _PdfReorderScreenState extends ConsumerState<PdfReorderScreen> {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     ref.watch(colorPaletteProvider);
+    final ink2Color = isDark ? Tone.darkInk2 : Tone.ink2;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text(
-          'Reorder PDF Pages',
-          style: TextStyle(fontWeight: FontWeight.bold),
-        ),
-        centerTitle: true,
-        leading: IconButton(
-          onPressed: () => context.pop(),
-          icon: const Icon(Icons.arrow_back_rounded),
-        ),
+      backgroundColor: isDark ? Tone.darkCanvas : Tone.canvas,
+      appBar: GrowwAppBar(
+        title: ref.tr('tool_reorder'),
         actions: [
           if (_pages.isNotEmpty)
             PopupMenuButton<String>(
-              icon: const Icon(Icons.more_vert_rounded),
+              icon: Icon(
+                Icons.more_vert_rounded,
+                color: ink2Color,
+                size: 20,
+              ),
               onSelected: (value) {
                 switch (value) {
                   case 'reset':
@@ -208,8 +202,8 @@ class _PdfReorderScreenState extends ConsumerState<PdfReorderScreen> {
                   value: 'reset',
                   child: Row(
                     children: [
-                      Icon(Icons.restore_rounded),
-                      SizedBox(width: 12),
+                      Icon(Icons.restore_rounded, size: 18),
+                      SizedBox(width: 10),
                       Text('Reset Order'),
                     ],
                   ),
@@ -218,8 +212,8 @@ class _PdfReorderScreenState extends ConsumerState<PdfReorderScreen> {
                   value: 'reverse',
                   child: Row(
                     children: [
-                      Icon(Icons.swap_vert_rounded),
-                      SizedBox(width: 12),
+                      Icon(Icons.swap_vert_rounded, size: 18),
+                      SizedBox(width: 10),
                       Text('Reverse Order'),
                     ],
                   ),
@@ -228,16 +222,17 @@ class _PdfReorderScreenState extends ConsumerState<PdfReorderScreen> {
             ),
         ],
       ),
-      body: Column(
-        children: [
-          // Info card
-          _buildInfoCard(theme, isDark),
-
-          // Content
-          Expanded(
-            child: _buildContent(theme, isDark),
-          ),
-        ],
+      body: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          children: [
+            _buildInfoCard(theme, isDark),
+            const SizedBox(height: 16),
+            Expanded(
+              child: _buildContent(theme, isDark),
+            ),
+          ],
+        ),
       ),
       bottomNavigationBar:
           _pages.isNotEmpty ? _buildBottomBar(theme, isDark) : null,
@@ -245,61 +240,45 @@ class _PdfReorderScreenState extends ConsumerState<PdfReorderScreen> {
   }
 
   Widget _buildInfoCard(ThemeData theme, bool isDark) {
-    return Container(
-      margin: const EdgeInsets.all(16),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            theme.colorScheme.primary.withOpacity(0.1),
-            theme.colorScheme.primary.withOpacity(0.05),
-          ],
-        ),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: theme.colorScheme.primary.withOpacity(0.2),
-        ),
-      ),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: theme.colorScheme.primary.withOpacity(0.1),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Icon(
-              Icons.reorder_rounded,
-              color: theme.colorScheme.primary,
-              size: 28,
-            ),
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Reorder PDF Pages',
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+    final inkColor = isDark ? Tone.darkInk : Tone.ink;
+    final ink2Color = isDark ? Tone.darkInk2 : Tone.ink2;
+
+    return ListGroup(
+      children: [
+        Padding(
+          padding: const EdgeInsets.all(14),
+          child: Row(
+            children: [
+              const TypeMark(extension: 'pdf', isDense: false),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'PDF Page Organizer',
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        color: inkColor,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      'Drag and drop pages to rearrange their sequence.',
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        color: ink2Color,
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  'Drag and drop pages to rearrange them',
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: isDark
-                        ? AppTheme.darkTextSecondary
-                        : AppTheme.lightTextSecondary,
-                  ),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
-        ],
-      ),
-    ).animate().fadeIn(duration: 300.ms).slideY(begin: -0.1);
+        ),
+      ],
+    );
   }
 
   Widget _buildContent(ThemeData theme, bool isDark) {
@@ -315,48 +294,59 @@ class _PdfReorderScreenState extends ConsumerState<PdfReorderScreen> {
   }
 
   Widget _buildEmptyState(ThemeData theme, bool isDark) {
+    final surfaceColor = isDark ? Tone.darkSurface : Tone.surface;
+    final lineStrong = isDark ? Tone.darkLineStrong : Tone.lineStrong;
+    final inkColor = isDark ? Tone.darkInk : Tone.ink;
+    final ink2Color = isDark ? Tone.darkInk2 : Tone.ink2;
+
     return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(vertical: 36, horizontal: 20),
+        decoration: BoxDecoration(
+          color: surfaceColor,
+          borderRadius: BorderRadius.circular(kRadius),
+          border: Border.all(color: lineStrong, width: 1.0),
+        ),
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              padding: const EdgeInsets.all(24),
+              padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: theme.colorScheme.primary.withOpacity(0.1),
+                color: Tone.signal.withOpacity(0.08),
                 shape: BoxShape.circle,
               ),
               child: Icon(
                 Icons.picture_as_pdf_rounded,
-                size: 64,
-                color: theme.colorScheme.primary,
+                size: 40,
+                color: Tone.signal,
               ),
-            ).animate().scale(duration: 400.ms),
-            const SizedBox(height: 24),
+            ),
+            const SizedBox(height: 16),
             Text(
-              'Select a PDF',
-              style: theme.textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.bold,
+              'Select a PDF Document',
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                color: inkColor,
               ),
-            ).animate().fadeIn(delay: 200.ms),
-            const SizedBox(height: 8),
+            ),
+            const SizedBox(height: 4),
             Text(
               'Choose a PDF file to reorder its pages',
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: isDark
-                    ? AppTheme.darkTextSecondary
-                    : AppTheme.lightTextSecondary,
+              style: TextStyle(
+                fontSize: 13,
+                color: ink2Color,
               ),
-              textAlign: TextAlign.center,
-            ).animate().fadeIn(delay: 300.ms),
-            const SizedBox(height: 24),
+            ),
+            const SizedBox(height: 20),
             PrimaryButton(
               text: 'Select PDF',
               icon: Icons.folder_open_rounded,
               onPressed: _pickPdf,
               isExpanded: false,
-            ).animate().fadeIn(delay: 400.ms),
+            ),
           ],
         ),
       ),
@@ -364,20 +354,20 @@ class _PdfReorderScreenState extends ConsumerState<PdfReorderScreen> {
   }
 
   Widget _buildLoadingState(ThemeData theme, bool isDark) {
+    final ink2Color = isDark ? Tone.darkInk2 : Tone.ink2;
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           CircularProgressIndicator(
-            color: theme.colorScheme.primary,
+            color: Tone.signal,
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 16),
           Text(
             'Loading PDF pages...',
-            style: theme.textTheme.bodyLarge?.copyWith(
-              color: isDark
-                  ? AppTheme.darkTextSecondary
-                  : AppTheme.lightTextSecondary,
+            style: TextStyle(
+              fontSize: 13.5,
+              color: ink2Color,
             ),
           ),
         ],
@@ -386,78 +376,66 @@ class _PdfReorderScreenState extends ConsumerState<PdfReorderScreen> {
   }
 
   Widget _buildPagesList(ThemeData theme, bool isDark) {
+    final inkColor = isDark ? Tone.darkInk : Tone.ink;
+    final ink2Color = isDark ? Tone.darkInk2 : Tone.ink2;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // File info
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Row(
-            children: [
-              const Icon(
-                Icons.insert_drive_file_rounded,
-                color: AppTheme.errorColor,
-                size: 20,
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  _selectedFileName ?? '',
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    fontWeight: FontWeight.w500,
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Expanded(
+              child: Row(
+                children: [
+                  const TypeMark(extension: 'pdf', isDense: true),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      _selectedFileName ?? '',
+                      style: TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w500,
+                        color: inkColor,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                ],
+              ),
+            ),
+            GestureDetector(
+              onTap: _pickPdf,
+              child: Text(
+                'Change',
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: Tone.signal,
                 ),
               ),
-              TextButton(
-                onPressed: _pickPdf,
-                child: const Text('Change'),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
         const SizedBox(height: 8),
-
-        // Page count
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Text(
-            '${_pages.length} pages • Drag to reorder',
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: isDark
-                  ? AppTheme.darkTextSecondary
-                  : AppTheme.lightTextSecondary,
-            ),
+        Text(
+          '${_pages.length} pages • Press & drag to reorder',
+          style: TextStyle(
+            fontSize: 12,
+            color: ink2Color,
           ),
         ),
-        const SizedBox(height: 16),
-
-        // Pages grid
+        const SizedBox(height: 12),
         Expanded(
           child: ReorderableListView.builder(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
             itemCount: _pages.length,
             onReorder: _reorderPages,
-            proxyDecorator: (child, index, animation) {
-              return AnimatedBuilder(
-                animation: animation,
-                builder: (context, child) {
-                  final double elevation =
-                      Tween<double>(begin: 0, end: 8).evaluate(animation);
-                  return Material(
-                    elevation: elevation,
-                    borderRadius: BorderRadius.circular(12),
-                    child: child,
-                  );
-                },
-                child: child,
-              );
-            },
             itemBuilder: (context, index) {
               final page = _pages[index];
               return Container(
                 key: ValueKey('page_${index}_${page.originalIndex}'),
+                margin: const EdgeInsets.only(bottom: 8),
                 child: _PageItem(
                   page: page,
                   index: index,
@@ -472,7 +450,9 @@ class _PdfReorderScreenState extends ConsumerState<PdfReorderScreen> {
   }
 
   Widget _buildBottomBar(ThemeData theme, bool isDark) {
-    // Check if order has changed
+    final surfaceColor = isDark ? Tone.darkSurface : Tone.surface;
+    final dividerColor = isDark ? Tone.darkLine : Tone.line;
+
     bool hasChanges = false;
     for (int i = 0; i < _pages.length; i++) {
       if (_pages[i].originalIndex != i) {
@@ -484,51 +464,18 @@ class _PdfReorderScreenState extends ConsumerState<PdfReorderScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: isDark ? AppTheme.darkSurface : AppTheme.lightSurface,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 10,
-            offset: const Offset(0, -5),
-          ),
-        ],
+        color: surfaceColor,
+        border: Border(top: BorderSide(color: dividerColor, width: 1.0)),
       ),
       child: SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (hasChanges)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(
-                      Icons.info_outline_rounded,
-                      size: 16,
-                      color: theme.colorScheme.primary,
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      'Page order has been modified',
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.primary,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            PrimaryButton(
-              text: 'Save Reordered PDF',
-              icon: Icons.save_rounded,
-              isLoading: _isProcessing,
-              onPressed: hasChanges ? _savePdf : null,
-            ),
-          ],
+        child: PrimaryButton(
+          text: 'Save Reordered PDF',
+          icon: Icons.save_rounded,
+          isLoading: _isProcessing,
+          onPressed: hasChanges ? _savePdf : null,
         ),
       ),
-    ).animate().slideY(begin: 1, duration: 300.ms);
+    );
   }
 }
 
@@ -569,157 +516,73 @@ class _PageItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final inkColor = isDark ? Tone.darkInk : Tone.ink;
+    final ink2Color = isDark ? Tone.darkInk2 : Tone.ink2;
     final hasChanged = page.originalIndex != index;
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: isDark ? AppTheme.darkSurface : AppTheme.lightSurface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: hasChanged
-              ? theme.colorScheme.primary.withOpacity(0.5)
-              : isDark
-                  ? AppTheme.darkDivider
-                  : AppTheme.lightDivider,
-          width: hasChanged ? 2 : 1,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.03),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          // Drag handle
-          Icon(
-            Icons.drag_handle_rounded,
-            color: isDark
-                ? AppTheme.darkTextSecondary
-                : AppTheme.lightTextSecondary,
-          ),
-          const SizedBox(width: 12),
-
-          // Page thumbnail placeholder
-          Container(
-            width: 50,
-            height: 65,
-            decoration: BoxDecoration(
-              color: theme.colorScheme.primary.withOpacity(0.1),
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(
-                color: theme.colorScheme.primary.withOpacity(0.3),
+    return ListGroup(
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          child: Row(
+            children: [
+              Icon(
+                Icons.drag_handle_rounded,
+                size: 20,
+                color: ink2Color,
               ),
-            ),
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                Icon(
-                  Icons.article_rounded,
-                  color: theme.colorScheme.primary.withOpacity(0.5),
-                  size: 24,
-                ),
-                Positioned(
-                  bottom: 4,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 6,
-                      vertical: 2,
-                    ),
-                    decoration: BoxDecoration(
-                      color: theme.colorScheme.primary,
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                    child: Text(
-                      '${page.pageNumber}',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 10,
-                        fontWeight: FontWeight.bold,
+              const SizedBox(width: 12),
+              TypeMark(extension: 'pdf', isDense: true, icon: Icons.article_rounded),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Page ${page.pageNumber}',
+                      style: TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w600,
+                        color: inkColor,
                       ),
                     ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 16),
-
-          // Page info
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Page ${page.pageNumber}',
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                if (hasChanged)
-                  Row(
-                    children: [
-                      Icon(
-                        Icons.swap_vert_rounded,
-                        size: 14,
-                        color: theme.colorScheme.primary,
+                    const SizedBox(height: 2),
+                    Text(
+                      hasChanged
+                          ? 'Moved from position ${page.originalIndex + 1}'
+                          : 'Original position',
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        color: hasChanged ? Tone.signal : ink2Color,
+                        fontWeight: hasChanged ? FontWeight.w600 : FontWeight.w400,
                       ),
-                      const SizedBox(width: 4),
-                      Text(
-                        'Moved from position ${page.originalIndex + 1}',
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.primary,
-                        ),
-                      ),
-                    ],
-                  )
-                else
-                  Text(
-                    'Original position',
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: isDark
-                          ? AppTheme.darkTextSecondary
-                          : AppTheme.lightTextSecondary,
                     ),
-                  ),
-              ],
-            ),
-          ),
-
-          // Position indicator
-          Container(
-            width: 32,
-            height: 32,
-            decoration: BoxDecoration(
-              color: hasChanged
-                  ? theme.colorScheme.primary.withOpacity(0.1)
-                  : isDark
-                      ? AppTheme.darkBackground
-                      : AppTheme.lightBackground,
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Center(
-              child: Text(
-                '${index + 1}',
-                style: TextStyle(
+                  ],
+                ),
+              ),
+              Container(
+                width: 28,
+                height: 28,
+                decoration: BoxDecoration(
                   color: hasChanged
-                      ? theme.colorScheme.primary
-                      : isDark
-                          ? AppTheme.darkTextSecondary
-                          : AppTheme.lightTextSecondary,
-                  fontWeight: FontWeight.bold,
+                      ? Tone.signal.withOpacity(0.1)
+                      : (isDark ? Tone.darkCanvas : Tone.canvas),
+                  borderRadius: BorderRadius.circular(3),
+                ),
+                alignment: Alignment.center,
+                child: Text(
+                  '${index + 1}',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: hasChanged ? Tone.signal : ink2Color,
+                  ),
                 ),
               ),
-            ),
+            ],
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

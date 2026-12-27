@@ -9,6 +9,7 @@ import '../../models/models.dart';
 import '../../providers/providers.dart';
 import '../../providers/theme_provider.dart';
 import '../../widgets/common_widgets.dart';
+import '../../widgets/instrument_widgets.dart';
 
 class FilePickerScreen extends ConsumerStatefulWidget {
   final List<String>? allowedTypes;
@@ -134,25 +135,25 @@ class _FilePickerScreenState extends ConsumerState<FilePickerScreen> {
     final filesState = ref.watch(filesListProvider);
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          widget.allowMultiple ? 'Select Files' : 'Select a File',
-          style: const TextStyle(fontWeight: FontWeight.bold),
-        ),
-        centerTitle: true,
-        leading: IconButton(
-          onPressed: () => context.pop(),
-          icon: const Icon(Icons.close_rounded),
-        ),
+      backgroundColor: isDark ? Tone.darkCanvas : Tone.canvas,
+      appBar: GrowwAppBar(
+        title: widget.allowMultiple ? 'Select Files' : 'Select a File',
         actions: [
           if (_selectedFileIds.isNotEmpty)
-            TextButton.icon(
-              onPressed: _confirmSelection,
-              icon: const Icon(Icons.check_rounded),
-              label: Text(
-                widget.allowMultiple
-                    ? 'Select (${_selectedFileIds.length})'
-                    : 'Select',
+            GestureDetector(
+              onTap: _confirmSelection,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Text(
+                  widget.allowMultiple
+                      ? 'Select (${_selectedFileIds.length})'
+                      : 'Select',
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: Tone.signal,
+                  ),
+                ),
               ),
             ),
         ],

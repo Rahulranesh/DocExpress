@@ -4,11 +4,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../core/localization/app_translations.dart';
 import '../../core/theme/app_theme.dart';
 import '../../providers/providers.dart';
 import '../../providers/theme_provider.dart';
+import '../../providers/premium_provider.dart';
 import '../../widgets/common_widgets.dart';
-
+import 'dart:io';
+import 'package:image/image.dart' as img;
+import 'package:path_provider/path_provider.dart';
+import '../../widgets/instrument_widgets.dart';
+import 'camera_viewfinder.dart';
 class ScanScreen extends ConsumerStatefulWidget {
   const ScanScreen({super.key});
 
@@ -23,21 +29,22 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
   final bool _flashOn = false;
 
   Future<void> _openCamera() async {
-    try {
-      final XFile? image = await _picker.pickImage(
-        source: ImageSource.camera,
-        preferredCameraDevice: CameraDevice.rear,
-        imageQuality: 90,
-      );
-
-      if (image != null) {
-        setState(() {
-          _capturedImages.add(image.path);
-        });
-      }
-    } catch (e) {
-      _showSnackBar('Failed to access camera: $e', isSuccess: false);
-    }
+    if (!mounted) return;
+    await Navigator.of(context).push(
+      MaterialPageRoute(
+        fullscreenDialog: true,
+        builder: (_) => CameraViewfinder(
+          onImageCaptured: (path) {
+            Navigator.of(context).pop();
+            setState(() => _capturedImages.add(path));
+          },
+          onPickFromGallery: () {
+            Navigator.of(context).pop();
+            _pickFromGallery();
+          },
+        ),
+      ),
+    );
   }
 
   Future<void> _pickFromGallery() async {
@@ -73,6 +80,9 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
       _showSnackBar('Please capture at least one image', isSuccess: false);
       return;
     }
+
+    final allowed = context.checkAndEnforceUsage(ref, 'scan', onSuccess: () {});
+    if (!allowed) return;
 
     setState(() {
       _isProcessing = true;
@@ -307,10 +317,30 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
   Future<void> _processEnhance() async {
     setState(() => _isProcessing = true);
     try {
-      // Apply enhancement and save
-      await Future.delayed(const Duration(seconds: 2));
-      _showSnackBar('Images enhanced and saved!', isSuccess: true);
-      if (mounted) context.go('/files');
+      final outputPaths = <String>[];
+      for (final imgPath in _capturedImages) {
+        final inputFile = File(imgPath);
+        final bytes = await inputFile.readAsBytes();
+        // Decode
+        img.Image? image = img.decodeImage(bytes);
+        if (image == null) continue;
+        // Apply auto levels: increase contrast + slightly reduce brightness for doc scanning
+        image = img.adjustColor(image, contrast: 1.3, brightness: -10);
+        // Convert to grayscale-ish (document mode)
+        image = img.grayscale(image);
+        // Save enhanced image
+        final dir = await getApplicationDocumentsDirectory();
+        final outPath = '${dir.path}/enhanced_${DateTime.now().millisecondsSinceEpoch}_${outputPaths.length}.jpg';
+        final outFile = File(outPath);
+        await outFile.writeAsBytes(img.encodeJpg(image, quality: 92));
+        outputPaths.add(outPath);
+      }
+      if (outputPaths.isNotEmpty && mounted) {
+        setState(() => _capturedImages
+          ..clear()
+          ..addAll(outputPaths));
+        _showSnackBar('Images enhanced! You can now process them.', isSuccess: true);
+      }
     } catch (e) {
       _showSnackBar('Enhancement failed: $e', isSuccess: false);
     } finally {
@@ -341,22 +371,24 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
     ref.watch(colorPaletteProvider);
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text(
-          'Scan Document',
-          style: TextStyle(fontWeight: FontWeight.bold),
-        ),
-        centerTitle: true,
-        leading: IconButton(
-          onPressed: () => context.pop(),
-          icon: const Icon(Icons.close_rounded),
-        ),
+      backgroundColor: isDark ? Tone.darkCanvas : Tone.canvas,
+      appBar: GrowwAppBar(
+        title: ref.tr('tool_scan'),
         actions: [
           if (_capturedImages.isNotEmpty)
-            TextButton.icon(
-              onPressed: _clearAll,
-              icon: const Icon(Icons.clear_all_rounded, size: 18),
-              label: const Text('Clear'),
+            GestureDetector(
+              onTap: _clearAll,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Text(
+                  'Clear',
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: Tone.danger,
+                  ),
+                ),
+              ),
             ),
         ],
       ),
@@ -585,16 +617,15 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
 
   Widget _buildBottomBar(ThemeData theme, bool isDark) {
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: isDark ? AppTheme.darkSurface : AppTheme.lightSurface,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 10,
-            offset: const Offset(0, -5),
+        border: Border(
+          top: BorderSide(
+            color: isDark ? AppTheme.darkDivider : AppTheme.lightDivider,
+            width: 0.8,
           ),
-        ],
+        ),
       ),
       child: SafeArea(
         child: Column(
@@ -602,12 +633,11 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
           children: [
             // Summary
             Container(
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               margin: const EdgeInsets.only(bottom: 12),
               decoration: BoxDecoration(
-                color:
-                    isDark ? AppTheme.darkBackground : AppTheme.lightBackground,
-                borderRadius: BorderRadius.circular(12),
+                color: isDark ? AppTheme.darkBackground : AppTheme.lightBackground,
+                borderRadius: BorderRadius.circular(kRadius),
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -621,7 +651,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
                   Text(
                     '${_capturedImages.length} image(s) ready to process',
                     style: theme.textTheme.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w500,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ],
@@ -664,12 +694,12 @@ class _CaptureOption extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(kRadius),
         child: Container(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             color: isDark ? AppTheme.darkSurface : AppTheme.lightSurface,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(kRadius),
             border: Border.all(
               color: isDark ? AppTheme.darkDivider : AppTheme.lightDivider,
             ),
@@ -677,22 +707,22 @@ class _CaptureOption extends StatelessWidget {
           child: Column(
             children: [
               Container(
-                padding: const EdgeInsets.all(14),
+                padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
                   color: color.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(kRadius),
                 ),
                 child: Icon(
                   icon,
                   color: color,
-                  size: 32,
+                  size: 28,
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 10),
               Text(
                 label,
                 style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
               const SizedBox(height: 4),
@@ -727,10 +757,10 @@ class _FeatureChip extends StatelessWidget {
     final isDark = theme.brightness == Brightness.dark;
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
         color: isDark ? AppTheme.darkSurface : AppTheme.lightBackground,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(kRadius),
         border: Border.all(
           color: isDark ? AppTheme.darkDivider : AppTheme.lightDivider,
         ),
@@ -740,14 +770,14 @@ class _FeatureChip extends StatelessWidget {
         children: [
           Icon(
             icon,
-            size: 16,
+            size: 14,
             color: theme.colorScheme.primary,
           ),
           const SizedBox(width: 6),
           Text(
             label,
             style: theme.textTheme.bodySmall?.copyWith(
-              fontWeight: FontWeight.w500,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ],
@@ -776,30 +806,23 @@ class _ImageCard extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: isDark ? AppTheme.darkSurface : AppTheme.lightSurface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(kRadius),
         border: Border.all(
           color: isDark ? AppTheme.darkDivider : AppTheme.lightDivider,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.03),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
       ),
       child: Stack(
         children: [
           // Image placeholder
           ClipRRect(
-            borderRadius: BorderRadius.circular(15),
+            borderRadius: BorderRadius.circular(kRadius - 1),
             child: Container(
               width: double.infinity,
               height: double.infinity,
-              color: Colors.grey.withOpacity(0.1),
+              color: isDark ? const Color(0xFF1E222D) : const Color(0xFFF3F4F6),
               child: Icon(
                 Icons.image_rounded,
-                size: 48,
+                size: 40,
                 color: isDark
                     ? AppTheme.darkTextSecondary
                     : AppTheme.lightTextSecondary,
@@ -811,16 +834,17 @@ class _ImageCard extends StatelessWidget {
             bottom: 8,
             left: 8,
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
               decoration: BoxDecoration(
                 color: theme.colorScheme.primary,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(4),
               ),
               child: Text(
                 'Page $pageNumber',
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: Colors.white,
-                  fontWeight: FontWeight.w600,
+                  fontSize: 10,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ),
@@ -832,14 +856,14 @@ class _ImageCard extends StatelessWidget {
             child: GestureDetector(
               onTap: onRemove,
               child: Container(
-                padding: const EdgeInsets.all(6),
-                decoration: const BoxDecoration(
-                  color: AppTheme.errorColor,
-                  shape: BoxShape.circle,
+                padding: const EdgeInsets.all(5),
+                decoration: BoxDecoration(
+                  color: Tone.danger,
+                  borderRadius: BorderRadius.circular(4),
                 ),
                 child: const Icon(
                   Icons.close_rounded,
-                  size: 16,
+                  size: 14,
                   color: Colors.white,
                 ),
               ),
@@ -869,34 +893,33 @@ class _AddMoreCard extends StatelessWidget {
       child: Container(
         decoration: BoxDecoration(
           color: isDark ? AppTheme.darkSurface : AppTheme.lightSurface,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(kRadius),
           border: Border.all(
-            color: theme.colorScheme.primary.withOpacity(0.3),
-            width: 2,
-            strokeAlign: BorderSide.strokeAlignInside,
+            color: theme.colorScheme.primary.withOpacity(0.4),
+            width: 1.2,
           ),
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Container(
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
                 color: theme.colorScheme.primary.withOpacity(0.1),
-                shape: BoxShape.circle,
+                borderRadius: BorderRadius.circular(kRadius),
               ),
               child: Icon(
                 Icons.add_rounded,
-                size: 32,
+                size: 28,
                 color: theme.colorScheme.primary,
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 8),
             Text(
               'Add More',
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.primary,
-                fontWeight: FontWeight.w600,
+                fontWeight: FontWeight.w700,
               ),
             ),
           ],

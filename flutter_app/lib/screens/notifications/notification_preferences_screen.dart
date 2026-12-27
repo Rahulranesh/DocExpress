@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/app_theme.dart';
 import '../../models/notification_settings.dart';
+import '../../widgets/instrument_widgets.dart';
 
 /// Notification preferences screen
 class NotificationPreferencesScreen extends ConsumerStatefulWidget {
@@ -19,7 +20,6 @@ class _NotificationPreferencesScreenState
   @override
   void initState() {
     super.initState();
-    // TODO: Load settings from storage
     _settings = const NotificationSettings();
   }
 
@@ -29,10 +29,9 @@ class _NotificationPreferencesScreenState
     final isDark = theme.brightness == Brightness.dark;
 
     return Scaffold(
-      backgroundColor: isDark ? AppTheme.darkBackground : AppTheme.lightBackground,
-      appBar: AppBar(
-        title: const Text('Notification Preferences'),
-        backgroundColor: isDark ? AppTheme.darkSurface : AppTheme.lightSurface,
+      backgroundColor: isDark ? Tone.darkCanvas : Tone.canvas,
+      appBar: const GrowwAppBar(
+        title: 'Notification Preferences',
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),
@@ -64,7 +63,7 @@ class _NotificationPreferencesScreenState
             ],
             isDark,
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 16),
           _buildSection(
             'Notification Behavior',
             [
@@ -98,31 +97,24 @@ class _NotificationPreferencesScreenState
   }
 
   Widget _buildSection(String title, List<Widget> children, bool isDark) {
+    final inkColor = isDark ? Tone.darkInk : Tone.ink;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.only(left: 16, bottom: 8),
+          padding: const EdgeInsets.only(left: 2, bottom: 8),
           child: Text(
             title,
             style: TextStyle(
-              fontSize: 14,
+              fontSize: 13.5,
               fontWeight: FontWeight.w600,
-              color: isDark ? Colors.white70 : Colors.black54,
+              color: inkColor,
             ),
           ),
         ),
-        Container(
-          decoration: BoxDecoration(
-            color: isDark ? AppTheme.darkSurface : AppTheme.lightSurface,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: Theme.of(context).colorScheme.primary.withOpacity(0.25),
-            ),
-          ),
-          child: Column(
-            children: children,
-          ),
+        ListGroup(
+          children: children,
         ),
       ],
     );
@@ -135,25 +127,28 @@ class _NotificationPreferencesScreenState
     ValueChanged<bool> onChanged,
     bool isDark,
   ) {
+    final inkColor = isDark ? Tone.darkInk : Tone.ink;
+    final ink2Color = isDark ? Tone.darkInk2 : Tone.ink2;
+
     return SwitchListTile(
       title: Text(
         title,
         style: TextStyle(
-          fontSize: 16,
+          fontSize: 14,
           fontWeight: FontWeight.w500,
-          color: isDark ? Colors.white : Colors.black87,
+          color: inkColor,
         ),
       ),
       subtitle: Text(
         subtitle,
         style: TextStyle(
-          fontSize: 13,
-          color: isDark ? Colors.white60 : Colors.black54,
+          fontSize: 12,
+          color: ink2Color,
         ),
       ),
       value: value,
       onChanged: onChanged,
-      activeColor: Theme.of(context).colorScheme.primary,
+      activeColor: Tone.signal,
     );
   }
 
@@ -161,7 +156,6 @@ class _NotificationPreferencesScreenState
     setState(() {
       _settings = newSettings;
     });
-    // TODO: Save settings to storage
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
         content: Text('Preferences updated'),

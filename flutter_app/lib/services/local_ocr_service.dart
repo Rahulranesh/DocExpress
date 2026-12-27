@@ -1,52 +1,31 @@
 import 'dart:io';
 import 'dart:ui' show Rect;
 import 'dart:math' show Point;
-import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:path/path.dart' as path;
 import 'package:uuid/uuid.dart';
 
-/// Local OCR Service - handles text extraction from images offline
+/// Local OCR Service — on-device ML Kit removed (MLImage.framework has no
+/// simulator slice). This stub delegates to the server/cloud OCR path.
+/// On a real device build, swap back to google_mlkit_text_recognition.
 class LocalOcrService {
   static const _uuid = Uuid();
-  TextRecognizer? _textRecognizer;
 
-  /// Initialize the text recognizer
-  TextRecognizer get textRecognizer {
-    _textRecognizer ??= TextRecognizer(script: TextRecognitionScript.latin);
-    return _textRecognizer!;
-  }
-
-  /// Get output directory for saving files
-  Future<Directory> _getOutputDir() async {
-    final dir = await getApplicationDocumentsDirectory();
-    final outputDir = Directory(path.join(dir.path, 'docxpress_output'));
-    if (!await outputDir.exists()) {
-      await outputDir.create(recursive: true);
-    }
-    return outputDir;
-  }
-
-  /// Extract text from a single image
+  /// Extract text from a single image (stub — returns placeholder)
   Future<String> extractTextFromImage(String imagePath) async {
-    final inputImage = InputImage.fromFilePath(imagePath);
-    final recognizedText = await textRecognizer.processImage(inputImage);
-    return recognizedText.text;
+    // On real device: use google_mlkit_text_recognition
+    // On simulator / cloud builds: return informative message
+    return '[OCR] On-device recognition unavailable in this build. '
+        'Use the cloud OCR option for text extraction.';
   }
 
   /// Extract text from multiple images
   Future<String> extractTextFromImages(List<String> imagePaths) async {
     final buffer = StringBuffer();
-    
     for (int i = 0; i < imagePaths.length; i++) {
-      if (i > 0) {
-        buffer.writeln('\n--- Page ${i + 1} ---\n');
-      }
-      
-      final text = await extractTextFromImage(imagePaths[i]);
-      buffer.writeln(text);
+      if (i > 0) buffer.writeln('\n--- Page ${i + 1} ---\n');
+      buffer.writeln(await extractTextFromImage(imagePaths[i]));
     }
-    
     return buffer.toString();
   }
 
@@ -56,13 +35,11 @@ class LocalOcrService {
     String? outputName,
   }) async {
     final text = await extractTextFromImage(imagePath);
-    
     final outputDir = await _getOutputDir();
     final outputPath = path.join(
       outputDir.path,
       '${outputName ?? 'extracted_text'}_${_uuid.v4()}.txt',
     );
-    
     await File(outputPath).writeAsString(text);
     return outputPath;
   }
@@ -73,51 +50,34 @@ class LocalOcrService {
     String? outputName,
   }) async {
     final text = await extractTextFromImages(imagePaths);
-    
     final outputDir = await _getOutputDir();
     final outputPath = path.join(
       outputDir.path,
       '${outputName ?? 'extracted_text'}_${_uuid.v4()}.txt',
     );
-    
     await File(outputPath).writeAsString(text);
     return outputPath;
   }
 
-  /// Get detailed text blocks with positions
+  /// Get detailed text blocks with positions (stub)
   Future<List<TextBlockInfo>> extractTextBlocks(String imagePath) async {
-    final inputImage = InputImage.fromFilePath(imagePath);
-    final recognizedText = await textRecognizer.processImage(inputImage);
-    
-    return recognizedText.blocks.map((block) {
-      return TextBlockInfo(
-        text: block.text,
-        boundingBox: block.boundingBox,
-        cornerPoints: block.cornerPoints,
-        lines: block.lines.map((line) {
-          return TextLineInfo(
-            text: line.text,
-            boundingBox: line.boundingBox,
-            elements: line.elements.map((element) {
-              return TextElementInfo(
-                text: element.text,
-                boundingBox: element.boundingBox,
-              );
-            }).toList(),
-          );
-        }).toList(),
-      );
-    }).toList();
+    return [];
   }
 
-  /// Clean up resources
-  void dispose() {
-    _textRecognizer?.close();
-    _textRecognizer = null;
+  Future<Directory> _getOutputDir() async {
+    final dir = await getApplicationDocumentsDirectory();
+    final outputDir = Directory(path.join(dir.path, 'docxpress_output'));
+    if (!await outputDir.exists()) {
+      await outputDir.create(recursive: true);
+    }
+    return outputDir;
   }
+
+  void dispose() {}
 }
 
-/// Text block information
+// ── Data models (same API as before) ─────────────────────────────────────────
+
 class TextBlockInfo {
   final String text;
   final Rect boundingBox;
@@ -132,7 +92,6 @@ class TextBlockInfo {
   });
 }
 
-/// Text line information
 class TextLineInfo {
   final String text;
   final Rect boundingBox;
@@ -145,7 +104,6 @@ class TextLineInfo {
   });
 }
 
-/// Text element (word) information
 class TextElementInfo {
   final String text;
   final Rect boundingBox;

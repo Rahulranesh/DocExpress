@@ -194,7 +194,19 @@ class StorageService {
   /// Get storage location
   Future<String> getStorageLocation() async {
     await _ensureInitialized();
-    return _settingsBox.get('storage_location', defaultValue: 'internal');
+    return _settingsBox.get('storage_location', defaultValue: 'Documents');
+  }
+
+  /// Save language
+  Future<void> saveLanguage(String language) async {
+    await _ensureInitialized();
+    await _settingsBox.put('language', language);
+  }
+
+  /// Get language
+  Future<String> getLanguage() async {
+    await _ensureInitialized();
+    return _settingsBox.get('language', defaultValue: 'English');
   }
 
   /// Get all app settings
@@ -210,6 +222,7 @@ class StorageService {
       notificationsEnabled: await getNotificationsEnabled(),
       autoDeleteCompleted: await getAutoDeleteCompleted(),
       storageLocation: await getStorageLocation(),
+      language: await getLanguage(),
     );
   }
 
@@ -225,6 +238,7 @@ class StorageService {
     await saveNotificationsEnabled(settings.notificationsEnabled);
     await saveAutoDeleteCompleted(settings.autoDeleteCompleted);
     await saveStorageLocation(settings.storageLocation);
+    await saveLanguage(settings.language);
   }
 
   // ==================== Generic Key-Value Storage ====================

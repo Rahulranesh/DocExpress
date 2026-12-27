@@ -8,6 +8,7 @@ import '../../core/router/app_router.dart';
 import '../../core/theme/app_theme.dart';
 import '../../providers/providers.dart';
 import '../../providers/theme_provider.dart';
+import '../../providers/premium_provider.dart';
 import '../../widgets/common_widgets.dart';
 import '../../repositories/offline_conversion_repository.dart';
 import '../../services/ad_counter_service.dart';
@@ -271,6 +272,9 @@ class _DocumentConvertScreenState extends ConsumerState<DocumentConvertScreen> {
       _showSnackBar('Please select at least one file', isSuccess: false);
       return;
     }
+
+    final allowed = context.checkAndEnforceUsage(ref, 'doc_convert', onSuccess: () {});
+    if (!allowed) return;
 
     setState(() {
       _isProcessing = true;

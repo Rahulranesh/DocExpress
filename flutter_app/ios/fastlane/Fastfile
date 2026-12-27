@@ -1,0 +1,31 @@
+default_platform(:ios)
+
+platform :ios do
+  desc "Build Flutter iOS app and upload to TestFlight"
+  lane :beta do
+    # 1. Ensure clean git state and dependencies
+    sh("cd ../.. && flutter pub get")
+    
+    # 2. Build Release IPA using Flutter CLI
+    sh("cd ../.. && flutter build ipa --release")
+    
+    # 3. Upload to TestFlight / App Store Connect
+    upload_to_testflight(
+      skip_waiting_for_build_processing: true,
+      ipa: "../../build/ios/ipa/DocExpress.ipa"
+    )
+  end
+
+  desc "Build Flutter iOS app and submit to App Store"
+  lane :release do
+    sh("cd ../.. && flutter pub get")
+    sh("cd ../.. && flutter build ipa --release")
+    
+    upload_to_app_store(
+      force: true,
+      skip_metadata: false,
+      skip_screenshots: true,
+      ipa: "../../build/ios/ipa/DocExpress.ipa"
+    )
+  end
+end

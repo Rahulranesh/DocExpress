@@ -6,10 +6,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:file_picker/file_picker.dart';
 
+import '../../core/localization/app_translations.dart';
 import '../../core/theme/app_theme.dart';
 import '../../providers/providers.dart';
 import '../../providers/theme_provider.dart';
+import '../../providers/premium_provider.dart';
 import '../../widgets/common_widgets.dart';
+import '../../widgets/instrument_widgets.dart';
 import '../../services/ad_counter_service.dart';
 
 class ImageToPdfScreen extends ConsumerStatefulWidget {
@@ -73,6 +76,9 @@ class _ImageToPdfScreenState extends ConsumerState<ImageToPdfScreen> {
       _showSnackBar('Please select at least one image', isSuccess: false);
       return;
     }
+
+    final allowed = context.checkAndEnforceUsage(ref, 'img_pdf', onSuccess: () {});
+    if (!allowed) return;
 
     setState(() {
       _isProcessing = true;
@@ -173,7 +179,7 @@ class _ImageToPdfScreenState extends ConsumerState<ImageToPdfScreen> {
         backgroundColor:
             isSuccess ? AppTheme.successColor : AppTheme.errorColor,
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
         margin: const EdgeInsets.all(16),
       ),
     );
@@ -185,9 +191,9 @@ class _ImageToPdfScreenState extends ConsumerState<ImageToPdfScreen> {
 
     showModalBottomSheet(
       context: context,
-      backgroundColor: isDark ? AppTheme.darkSurface : AppTheme.lightSurface,
+      backgroundColor: isDark ? Tone.darkSurface : Tone.surface,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(6)),
       ),
       isScrollControlled: true,
       builder: (context) {
@@ -385,84 +391,68 @@ class _ImageToPdfScreenState extends ConsumerState<ImageToPdfScreen> {
     final isDark = theme.brightness == Brightness.dark;
     ref.watch(colorPaletteProvider);
 
+    final ink2Color = isDark ? Tone.darkInk2 : Tone.ink2;
+
     return Scaffold(
-      appBar: AppBar(
-        title: const Text(
-          'Image to PDF',
-          style: TextStyle(fontWeight: FontWeight.bold),
-        ),
-        centerTitle: true,
-        leading: IconButton(
-          onPressed: () => context.pop(),
-          icon: const Icon(Icons.arrow_back_rounded),
-        ),
+      backgroundColor: isDark ? Tone.darkCanvas : Tone.canvas,
+      appBar: GrowwAppBar(
+        title: ref.tr('tool_img_pdf'),
         actions: [
           if (_selectedImages.isNotEmpty)
             IconButton(
               onPressed: _showOptionsSheet,
-              icon: const Icon(Icons.tune_rounded),
+              icon: Icon(
+                Icons.tune_rounded,
+                color: ink2Color,
+                size: 20,
+              ),
               tooltip: 'Options',
             ),
         ],
       ),
       body: Column(
         children: [
-          // Info card
-          Container(
-            margin: const EdgeInsets.all(16),
+          // Info header ListGroup
+          Padding(
             padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  theme.colorScheme.primary.withOpacity(0.1),
-                  theme.colorScheme.primary.withOpacity(0.05),
-                ],
-              ),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: theme.colorScheme.primary.withOpacity(0.2),
-              ),
-            ),
-            child: Row(
+            child: ListGroup(
+              padding: const EdgeInsets.all(14),
               children: [
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.primary.withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Icon(
-                    Icons.picture_as_pdf_rounded,
-                    color: theme.colorScheme.primary,
-                    size: 28,
-                  ),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Convert Images to PDF',
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
+                Row(
+                  children: [
+                    const TypeMark(
+                      extension: 'pdf',
+                      icon: Icons.picture_as_pdf_rounded,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Convert Images to PDF',
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
+                              color: isDark ? Tone.darkInk : Tone.ink,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            'Select images and arrange them in order',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: ink2Color,
+                            ),
+                          ),
+                        ],
                       ),
-                      const SizedBox(height: 4),
-                      Text(
-                        'Select images and arrange them in order',
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: isDark
-                              ? AppTheme.darkTextSecondary
-                              : AppTheme.lightTextSecondary,
-                        ),
-                      ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ],
             ),
-          ).animate().fadeIn(duration: 300.ms).slideY(begin: -0.1),
+          ),
 
           // Selected images count
           if (_selectedImages.isNotEmpty)
@@ -505,49 +495,65 @@ class _ImageToPdfScreenState extends ConsumerState<ImageToPdfScreen> {
   }
 
   Widget _buildEmptyState(ThemeData theme, bool isDark) {
+    final surfaceColor = isDark ? Tone.darkSurface : Tone.surface;
+    final borderStrong = isDark ? Tone.darkLineStrong : Tone.lineStrong;
+    final inkColor = isDark ? Tone.darkInk : Tone.ink;
+    final ink3Color = isDark ? Tone.darkInk3 : Tone.ink3;
+
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(24),
-              decoration: BoxDecoration(
-                color: theme.colorScheme.primary.withOpacity(0.1),
-                shape: BoxShape.circle,
-              ),
-              child: Icon(
-                Icons.add_photo_alternate_rounded,
-                size: 64,
-                color: theme.colorScheme.primary,
-              ),
-            ).animate().scale(duration: 400.ms),
-            const SizedBox(height: 24),
-            Text(
-              'No images selected',
-              style: theme.textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
-            ).animate().fadeIn(delay: 200.ms),
-            const SizedBox(height: 8),
-            Text(
-              'Tap the button below to select images\nfrom your device',
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: isDark
-                    ? AppTheme.darkTextSecondary
-                    : AppTheme.lightTextSecondary,
-              ),
-              textAlign: TextAlign.center,
-            ).animate().fadeIn(delay: 300.ms),
-            const SizedBox(height: 24),
-            PrimaryButton(
-              text: 'Select Images',
-              icon: Icons.add_rounded,
-              onPressed: _pickImages,
-              isExpanded: false,
-            ).animate().fadeIn(delay: 400.ms),
-          ],
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 32),
+        child: GestureDetector(
+          onTap: _pickImages,
+          behavior: HitTestBehavior.opaque,
+          child: Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(vertical: 36, horizontal: 20),
+            decoration: BoxDecoration(
+              color: surfaceColor,
+              borderRadius: BorderRadius.circular(kRadius),
+              border: Border.all(color: borderStrong, width: 1.0),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: isDark ? Tone.darkCanvas : Tone.canvas,
+                    borderRadius: BorderRadius.circular(kRadius),
+                    border: Border.all(
+                      color: isDark ? Tone.darkLine : Tone.line,
+                      width: 1.0,
+                    ),
+                  ),
+                  child: Icon(
+                    Icons.add_photo_alternate_rounded,
+                    size: 22,
+                    color: inkColor,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Text(
+                  'Tap to select Image files',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: inkColor,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Supported: JPG, JPEG, PNG, BMP, TIFF, WEBP',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: ink3Color,
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );
@@ -564,7 +570,7 @@ class _ImageToPdfScreenState extends ConsumerState<ImageToPdfScreen> {
           builder: (context, child) {
             return Material(
               elevation: 4,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(kRadius),
               child: child,
             );
           },
@@ -590,44 +596,62 @@ class _ImageToPdfScreenState extends ConsumerState<ImageToPdfScreen> {
   }
 
   Widget _buildBottomBar(ThemeData theme, bool isDark) {
+    final surfaceColor = isDark ? Tone.darkSurface : Tone.surface;
+    final dividerColor = isDark ? Tone.darkLine : Tone.line;
+    final enabled = _selectedImages.isNotEmpty;
+    final btnBg = enabled
+        ? (isDark ? Tone.darkInk : Tone.ink)
+        : (isDark ? Tone.darkCanvas : Tone.canvas);
+    final btnTextColor = enabled
+        ? (isDark ? Tone.darkCanvas : Colors.white)
+        : (isDark ? Tone.darkInk3 : Tone.ink3);
+
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
-        color: isDark ? AppTheme.darkSurface : AppTheme.lightSurface,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 10,
-            offset: const Offset(0, -5),
-          ),
-        ],
+        color: surfaceColor,
+        border: Border(top: BorderSide(color: dividerColor, width: 1.0)),
       ),
       child: SafeArea(
-        child: Row(
-          children: [
-            // Add more button
-            Expanded(
-              child: SecondaryButton(
-                text: 'Add Images',
-                icon: Icons.add_photo_alternate_rounded,
-                onPressed: _pickImages,
+        child: SizedBox(
+          width: double.infinity,
+          height: 46,
+          child: ElevatedButton(
+            onPressed: enabled ? _convertToPdf : null,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: btnBg,
+              disabledBackgroundColor: btnBg,
+              foregroundColor: btnTextColor,
+              disabledForegroundColor: btnTextColor,
+              elevation: 0,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(kRadius),
               ),
             ),
-            const SizedBox(width: 12),
-            // Convert button
-            Expanded(
-              flex: 2,
-              child: PrimaryButton(
-                text: 'Convert to PDF',
-                icon: Icons.picture_as_pdf_rounded,
-                onPressed: _selectedImages.isEmpty ? null : _convertToPdf,
-                isLoading: _isProcessing,
-              ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  Icons.picture_as_pdf_rounded,
+                  size: 18,
+                  color: btnTextColor,
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  'Start Conversion',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: btnTextColor,
+                    letterSpacing: -0.1,
+                  ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
-    ).animate().slideY(begin: 1, duration: 300.ms);
+    );
   }
 }
 

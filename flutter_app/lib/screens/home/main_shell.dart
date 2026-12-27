@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/localization/app_translations.dart';
 import '../../core/router/app_router.dart';
 import '../../core/theme/app_theme.dart';
 import '../../providers/theme_provider.dart';
+import '../../widgets/app_logo.dart';
 
-/// Main shell with bottom navigation
+/// Main shell with Instrument bottom navigation (mobile) or navigation rail (tablet/desktop)
 class MainShell extends ConsumerStatefulWidget {
   final Widget child;
 
@@ -32,9 +33,8 @@ class _MainShellState extends ConsumerState<MainShell> {
   }
 
   Future<void> _onDestinationSelected(int index) async {
-    // Debounce rapid taps
     final selectedIndex = _calculateSelectedIndex(context);
-    if (selectedIndex == index) return; // Already on this page
+    if (selectedIndex == index) return;
 
     switch (index) {
       case 0:
@@ -62,14 +62,11 @@ class _MainShellState extends ConsumerState<MainShell> {
   Widget build(BuildContext context) {
     final selectedIndex = _calculateSelectedIndex(context);
     final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
     final screenWidth = MediaQuery.of(context).size.width;
     final isWideScreen = screenWidth > 600;
-    // Removed colorPaletteProvider watch - reduces glitch on navigation
 
     if (isWideScreen) {
-      // Tablet/Desktop layout with NavigationRail
       return Scaffold(
         body: Row(
           children: [
@@ -77,67 +74,52 @@ class _MainShellState extends ConsumerState<MainShell> {
               selectedIndex: selectedIndex,
               onDestinationSelected: _onDestinationSelected,
               extended: screenWidth > 900,
-              minWidth: 72,
+              minWidth: 68,
               minExtendedWidth: 200,
-              backgroundColor: theme.scaffoldBackgroundColor,
-              indicatorColor: theme.colorScheme.primary.withOpacity(0.1),
+              backgroundColor: isDark ? Tone.darkSurface : Tone.surface,
+              indicatorColor: (isDark ? Tone.darkInk : Tone.ink).withOpacity(0.12),
               leading: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 16),
-                child: Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [
-                        colorScheme.primary,
-                        colorScheme.primary.withOpacity(0.7)
-                      ],
-                    ),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: const Icon(
-                    Icons.document_scanner_rounded,
-                    color: Colors.white,
-                    size: 28,
-                  ),
-                ),
+                child: AppLogoIcon(size: screenWidth > 900 ? 40 : 36),
               ),
-              destinations: const [
+              labelType: NavigationRailLabelType.all,
+              destinations: [
                 NavigationRailDestination(
-                  icon: Icon(Icons.home_outlined),
-                  selectedIcon: Icon(Icons.home),
-                  label: Text('Home'),
+                  icon: const Icon(Icons.home_outlined),
+                  selectedIcon: const Icon(Icons.home_rounded),
+                  label: Text(ref.tr('nav_home')),
                 ),
                 NavigationRailDestination(
-                  icon: Icon(Icons.note_outlined),
-                  selectedIcon: Icon(Icons.note),
-                  label: Text('Notes'),
+                  icon: const Icon(Icons.sticky_note_2_outlined),
+                  selectedIcon: const Icon(Icons.sticky_note_2_rounded),
+                  label: Text(ref.tr('nav_notes')),
                 ),
                 NavigationRailDestination(
-                  icon: Icon(Icons.folder_outlined),
-                  selectedIcon: Icon(Icons.folder),
-                  label: Text('Files'),
+                  icon: const Icon(Icons.folder_outlined),
+                  selectedIcon: const Icon(Icons.folder_rounded),
+                  label: Text(ref.tr('nav_files')),
                 ),
                 NavigationRailDestination(
-                  icon: Icon(Icons.transform_outlined),
-                  selectedIcon: Icon(Icons.transform),
-                  label: Text('Convert'),
+                  icon: const Icon(Icons.auto_fix_high_outlined),
+                  selectedIcon: const Icon(Icons.auto_fix_high_rounded),
+                  label: Text(ref.tr('nav_tools')),
                 ),
                 NavigationRailDestination(
-                  icon: Icon(Icons.history_outlined),
-                  selectedIcon: Icon(Icons.history),
-                  label: Text('History'),
+                  icon: const Icon(Icons.work_outline_rounded),
+                  selectedIcon: const Icon(Icons.work_rounded),
+                  label: Text(ref.tr('nav_history')),
                 ),
                 NavigationRailDestination(
-                  icon: Icon(Icons.settings_outlined),
-                  selectedIcon: Icon(Icons.settings),
-                  label: Text('Settings'),
+                  icon: const Icon(Icons.tune_outlined),
+                  selectedIcon: const Icon(Icons.tune_rounded),
+                  label: Text(ref.tr('nav_settings')),
                 ),
               ],
             ),
             VerticalDivider(
               thickness: 1,
               width: 1,
-              color: isDark ? AppTheme.darkDivider : AppTheme.lightDivider,
+              color: isDark ? Tone.darkLine : Tone.line,
             ),
             Expanded(child: widget.child),
           ],
@@ -145,82 +127,70 @@ class _MainShellState extends ConsumerState<MainShell> {
       );
     }
 
-    // Mobile layout with BottomNavigationBar
+    // Mobile — Instrument 56px bottom nav bar
     return Scaffold(
       body: widget.child,
-      bottomNavigationBar: Container(
-        decoration: BoxDecoration(
-          color: isDark ? AppTheme.darkSurface : AppTheme.lightSurface,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.05),
-              blurRadius: 10,
-              offset: const Offset(0, -5),
-            ),
-          ],
-        ),
-        child: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                Expanded(
-                  child: _NavBarItem(
-                    icon: Icons.home_outlined,
-                    selectedIcon: Icons.home,
-                    label: 'Home',
-                    isSelected: selectedIndex == 0,
-                    onTap: () => _onDestinationSelected(0),
-                  ),
+      bottomNavigationBar: _BottomNavBar(
+        selectedIndex: selectedIndex,
+        onTap: _onDestinationSelected,
+        isDark: isDark,
+      ),
+    );
+  }
+}
+
+class _BottomNavBar extends ConsumerWidget {
+  final int selectedIndex;
+  final ValueChanged<int> onTap;
+  final bool isDark;
+
+  const _BottomNavBar({
+    required this.selectedIndex,
+    required this.onTap,
+    required this.isDark,
+  });
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(colorPaletteProvider);
+    final theme = Theme.of(context);
+    final primaryColor = theme.colorScheme.primary;
+
+    final bgColor      = isDark ? Tone.darkSurface : Tone.surface;
+    final dividerColor = isDark ? Tone.darkLine : Tone.line;
+    final ink2Color    = isDark ? Tone.darkInk2 : Tone.ink2;
+
+    final items = [
+      _NavItemData(ref.tr('nav_home'), Icons.home_outlined, Icons.home_rounded, 0),
+      _NavItemData(ref.tr('nav_notes'), Icons.sticky_note_2_outlined, Icons.sticky_note_2_rounded, 1),
+      _NavItemData(ref.tr('nav_files'), Icons.folder_outlined, Icons.folder_rounded, 2),
+      _NavItemData(ref.tr('nav_tools'), Icons.auto_fix_high_outlined, Icons.auto_fix_high_rounded, 3),
+      _NavItemData(ref.tr('nav_history'), Icons.work_outline_rounded, Icons.work_rounded, 4),
+      _NavItemData(ref.tr('nav_settings'), Icons.tune_outlined, Icons.tune_rounded, 5),
+    ];
+
+    return Container(
+      decoration: BoxDecoration(
+        color: bgColor,
+        border: Border(top: BorderSide(color: dividerColor, width: 1.0)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: SizedBox(
+          height: 56,
+          child: Row(
+            children: items.map((item) {
+              final isSelected = selectedIndex == item.index;
+              return Expanded(
+                child: _NavItemWidget(
+                  item: item,
+                  isSelected: isSelected,
+                  onTap: () => onTap(item.index),
+                  activeColor: primaryColor,
+                  inactiveColor: ink2Color,
                 ),
-                Expanded(
-                  child: _NavBarItem(
-                    icon: Icons.note_outlined,
-                    selectedIcon: Icons.note,
-                    label: 'Notes',
-                    isSelected: selectedIndex == 1,
-                    onTap: () => _onDestinationSelected(1),
-                  ),
-                ),
-                Expanded(
-                  child: _NavBarItem(
-                    icon: Icons.folder_outlined,
-                    selectedIcon: Icons.folder,
-                    label: 'Files',
-                    isSelected: selectedIndex == 2,
-                    onTap: () => _onDestinationSelected(2),
-                  ),
-                ),
-                Expanded(
-                  child: _NavBarItem(
-                    icon: Icons.transform_outlined,
-                    selectedIcon: Icons.transform,
-                    label: 'Convert',
-                    isSelected: selectedIndex == 3,
-                    onTap: () => _onDestinationSelected(3),
-                  ),
-                ),
-                Expanded(
-                  child: _NavBarItem(
-                    icon: Icons.history_outlined,
-                    selectedIcon: Icons.history,
-                    label: 'History',
-                    isSelected: selectedIndex == 4,
-                    onTap: () => _onDestinationSelected(4),
-                  ),
-                ),
-                Expanded(
-                  child: _NavBarItem(
-                    icon: Icons.settings_outlined,
-                    selectedIcon: Icons.settings,
-                    label: 'Settings',
-                    isSelected: selectedIndex == 5,
-                    onTap: () => _onDestinationSelected(5),
-                  ),
-                ),
-              ],
-            ),
+              );
+            }).toList(),
           ),
         ),
       ),
@@ -228,68 +198,81 @@ class _MainShellState extends ConsumerState<MainShell> {
   }
 }
 
-/// Custom navigation bar item with animation
-class _NavBarItem extends StatelessWidget {
-  final IconData icon;
-  final IconData selectedIcon;
-  final String label;
+class _NavItemWidget extends StatefulWidget {
+  final _NavItemData item;
   final bool isSelected;
   final VoidCallback onTap;
+  final Color activeColor;
+  final Color inactiveColor;
 
-  const _NavBarItem({
-    required this.icon,
-    required this.selectedIcon,
-    required this.label,
+  const _NavItemWidget({
+    required this.item,
     required this.isSelected,
     required this.onTap,
+    required this.activeColor,
+    required this.inactiveColor,
   });
 
   @override
+  State<_NavItemWidget> createState() => _NavItemWidgetState();
+}
+
+class _NavItemWidgetState extends State<_NavItemWidget> {
+  bool _isPressed = false;
+
+  @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-
-    // Ensure icons and text are always visible - use solid colors
-    final selectedColor = theme.colorScheme.primary;
-    final unselectedColor = isDark ? Colors.white70 : Colors.grey.shade700;
-    final color = isSelected ? selectedColor : unselectedColor;
-
     return GestureDetector(
-      onTap: onTap,
+      onTapDown: (_) => setState(() => _isPressed = true),
+      onTapUp: (_) => setState(() => _isPressed = false),
+      onTapCancel: () => setState(() => _isPressed = false),
+      onTap: widget.onTap,
       behavior: HitTestBehavior.opaque,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-        decoration: BoxDecoration(
-          color: isSelected
-              ? theme.colorScheme.primary.withOpacity(0.1)
-              : Colors.transparent,
-          borderRadius: BorderRadius.circular(12),
-        ),
+      child: Transform.scale(
+        scale: _isPressed ? 0.92 : 1.0,
         child: Column(
-          mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              isSelected ? selectedIcon : icon,
-              size: 22,
-              color: color,
-            ).animate(target: isSelected ? 1 : 0).scale(
-                  begin: const Offset(1, 1),
-                  end: const Offset(1.1, 1.1),
-                  duration: 150.ms,
-                ),
-            const SizedBox(height: 4),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 9,
-                fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-                color: color,
+            Container(
+              height: 2,
+              decoration: BoxDecoration(
+                gradient: widget.isSelected
+                    ? LinearGradient(
+                        colors: [
+                          widget.activeColor,
+                          widget.activeColor.withOpacity(0.0),
+                        ],
+                      )
+                    : null,
               ),
-              overflow: TextOverflow.ellipsis,
             ),
+            const Spacer(),
+            Icon(
+              widget.isSelected ? widget.item.selectedIcon : widget.item.icon,
+              size: 20,
+              color: widget.isSelected ? widget.activeColor : widget.inactiveColor,
+            ),
+            const SizedBox(height: 3),
+            Text(
+              widget.item.label,
+              style: TextStyle(
+                fontSize: 10,
+                fontWeight: widget.isSelected ? FontWeight.w600 : FontWeight.w500,
+                color: widget.isSelected ? widget.activeColor : widget.inactiveColor,
+                letterSpacing: 0,
+              ),
+            ),
+            const Spacer(),
           ],
         ),
       ),
     );
   }
+}
+
+class _NavItemData {
+  final String label;
+  final IconData icon;
+  final IconData selectedIcon;
+  final int index;
+  const _NavItemData(this.label, this.icon, this.selectedIcon, this.index);
 }

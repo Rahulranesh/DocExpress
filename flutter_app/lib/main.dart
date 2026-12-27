@@ -12,6 +12,8 @@ import 'providers/theme_provider.dart';
 import 'services/offline_service_manager.dart';
 import 'services/admob_service.dart';
 import 'services/ad_counter_service.dart';
+import 'services/analytics_service.dart';
+import 'services/remote_config_service.dart';
 import 'services/server_wakeup_service.dart';
 import 'services/notification_service.dart';
 
@@ -23,13 +25,31 @@ void main() async {
     options: DefaultFirebaseOptions.currentPlatform,
   );
 
+  // Initialize Analytics & Campaign Event Tracking
+  unawaited(
+    AnalyticsService.instance.initialize().catchError((error, stackTrace) {
+      debugPrint('⚠️ [STARTUP] Analytics init failed: $error');
+    }),
+  );
+
+  // Initialize Remote Config
+  unawaited(
+    RemoteConfigService().initialize().catchError((error, stackTrace) {
+      debugPrint('⚠️ [STARTUP] Remote Config init failed: $error');
+    }),
+  );
+
   // Initialize Hive for local storage
   await Hive.initFlutter();
   await Hive.openBox('settings');
 
-  // Initialize AdMob
-  await AdMobService.initialize();
-  
+  // Initialize AdMob in background
+  unawaited(
+    AdMobService.initialize().catchError((error, stackTrace) {
+      debugPrint('⚠️ [STARTUP] AdMob service init failed: $error');
+    }),
+  );
+
   // Initialize Ad Counter Service
   await AdCounterService().initialize();
 
@@ -65,9 +85,9 @@ void main() async {
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,
-      statusBarIconBrightness: Brightness.dark,
+      statusBarIconBrightness: Brightness.light,
       systemNavigationBarColor: Colors.transparent,
-      systemNavigationBarIconBrightness: Brightness.dark,
+      systemNavigationBarIconBrightness: Brightness.light,
     ),
   );
 
@@ -89,7 +109,7 @@ class DocXpressApp extends ConsumerWidget {
     final darkTheme = ref.watch(darkThemeProvider);
 
     return MaterialApp.router(
-      title: 'DocXpress',
+      title: 'Docxpress',
       debugShowCheckedModeBanner: false,
       themeMode: themeMode,
       theme: lightTheme,

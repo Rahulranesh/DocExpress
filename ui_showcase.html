@@ -1,0 +1,3556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>DocXpress · UI/UX Design System</title>
+  <meta name="description" content="Full UI/UX design showcase for DocXpress — every screen, every state, dark & light modes, all 6 colour themes."/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,300..900;1,14..32,300..900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+  <style>
+/* ─────────────────────────────────────────────────────────────
+   DESIGN TOKENS
+───────────────────────────────────────────────────────────── */
+:root {
+  /* Brand colours */
+  --indigo:       #2438B8;
+  --indigo-light: #8E9BFF;
+  --pine:         #2E7D5B;
+  --pine-light:   #48A87E;
+  --clay:         #B3372C;
+  --clay-light:   #D1574B;
+  --violet:       #6B5BB5;
+  --violet-light: #9187DA;
+  --ochre:        #B5702A;
+  --ochre-light:  #D89551;
+  --slate:        #4A5560;
+
+  /* File type colours */
+  --pdf:   #D1574B;
+  --doc:   #5B86D8;
+  --xls:   #48A87E;
+  --ppt:   #D89551;
+  --img:   #9187DA;
+
+  /* Gold */
+  --gold-a: #FFD700;
+  --gold-b: #FF8C00;
+
+  /* Dark surface system */
+  --d-bg:       #080A0D;
+  --d-canvas:   #0D1014;
+  --d-surface:  #141820;
+  --d-s2:       #1A1F28;
+  --d-s3:       #21262F;
+  --d-line:     #252B35;
+  --d-line2:    #2E3540;
+  --d-ink:      #EEF0F3;
+  --d-ink2:     #A8B0BB;
+  --d-ink3:     #656E79;
+
+  /* Light surface system */
+  --l-bg:      #EEF0F3;
+  --l-canvas:  #F5F6F8;
+  --l-surface: #FFFFFF;
+  --l-s2:      #F0F2F5;
+  --l-line:    #E2E6EA;
+  --l-line2:   #CDD1D8;
+  --l-ink:     #0D1014;
+  --l-ink2:    #4A5560;
+  --l-ink3:    #818C97;
+
+  /* Spacing */
+  --r-sm:   6px;
+  --r-md:   10px;
+  --r-lg:   16px;
+  --r-xl:   24px;
+  --r-full: 999px;
+
+  /* Fonts */
+  --font:  'Inter', system-ui, sans-serif;
+  --mono:  'JetBrains Mono', monospace;
+
+  /* Active accent (changeable by JS) */
+  --accent:       #2438B8;
+  --accent-light: #8E9BFF;
+  --accent-wash:  rgba(36,56,184,.12);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; color-scheme: dark; }
+
+body {
+  font-family: var(--font);
+  background: var(--d-bg);
+  color: var(--d-ink);
+  line-height: 1.5;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   SCROLLBAR
+───────────────────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--d-line2); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--d-ink3); }
+
+/* ─────────────────────────────────────────────────────────────
+   UTILITY
+───────────────────────────────────────────────────────────── */
+.mono { font-family: var(--mono); }
+.sr-only { position: absolute; width:1px; height:1px; clip: rect(0,0,0,0); }
+
+/* ─────────────────────────────────────────────────────────────
+   TOP NAV
+───────────────────────────────────────────────────────────── */
+.topnav {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  padding: 0 28px;
+  height: 56px;
+  background: rgba(8,10,13,.78);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border-bottom: 1px solid var(--d-line);
+}
+
+.topnav-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+}
+
+.brand-mark {
+  width: 32px; height: 32px;
+  border-radius: 9px;
+  background: linear-gradient(135deg, var(--accent), var(--violet));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(36,56,184,.4);
+}
+
+.brand-name {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.4px;
+  color: var(--d-ink);
+}
+
+.brand-name span { color: var(--accent-light); }
+
+.topnav-pills {
+  display: flex;
+  gap: 4px;
+  margin-left: 32px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  flex: 1;
+}
+.topnav-pills::-webkit-scrollbar { display: none; }
+
+.pill {
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 5px 13px;
+  border-radius: var(--r-full);
+  white-space: nowrap;
+  color: var(--d-ink3);
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: color .15s, background .15s, border-color .15s;
+  text-decoration: none;
+  background: none;
+}
+.pill:hover, .pill.active {
+  background: var(--accent-wash);
+  color: var(--accent-light);
+  border-color: rgba(142,155,255,.2);
+}
+
+.topnav-right {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+  align-items: center;
+  padding-left: 16px;
+  flex-shrink: 0;
+}
+
+.theme-toggle {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--d-s2);
+  border: 1px solid var(--d-line);
+  border-radius: var(--r-full);
+  padding: 4px;
+}
+
+.tt-btn {
+  width: 26px; height: 26px;
+  border-radius: var(--r-full);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background .15s;
+  border: none;
+  background: none;
+}
+.tt-btn.active { background: var(--d-s3); }
+
+/* ─────────────────────────────────────────────────────────────
+   HERO
+───────────────────────────────────────────────────────────── */
+.hero {
+  position: relative;
+  padding: 140px 40px 100px;
+  text-align: center;
+  overflow: hidden;
+}
+
+.hero-glow {
+  position: absolute;
+  pointer-events: none;
+}
+.hero-glow-a {
+  width: 600px; height: 600px;
+  top: -200px; left: 50%;
+  transform: translateX(-50%);
+  background: radial-gradient(circle, rgba(36,56,184,.18) 0%, transparent 70%);
+  filter: blur(40px);
+}
+.hero-glow-b {
+  width: 400px; height: 400px;
+  top: 100px; left: 15%;
+  background: radial-gradient(circle, rgba(107,91,181,.1) 0%, transparent 70%);
+  filter: blur(60px);
+}
+.hero-glow-c {
+  width: 400px; height: 400px;
+  top: 100px; right: 15%;
+  background: radial-gradient(circle, rgba(46,125,91,.08) 0%, transparent 70%);
+  filter: blur(60px);
+}
+
+.hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--accent-light);
+  padding: 6px 14px;
+  background: var(--accent-wash);
+  border: 1px solid rgba(142,155,255,.2);
+  border-radius: var(--r-full);
+  margin-bottom: 28px;
+}
+
+.hero-h1 {
+  font-size: clamp(36px, 6vw, 72px);
+  font-weight: 900;
+  letter-spacing: -2.5px;
+  line-height: 1.0;
+  color: var(--d-ink);
+  margin-bottom: 20px;
+}
+
+.hero-h1 .g {
+  background: linear-gradient(135deg, var(--accent-light), var(--violet-light), var(--accent-light));
+  background-size: 200%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: shimmer 4s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+.hero-p {
+  font-size: 17px;
+  color: var(--d-ink3);
+  max-width: 480px;
+  margin: 0 auto 36px;
+  line-height: 1.7;
+}
+
+.hero-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  margin-bottom: 60px;
+}
+
+.tag {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 5px 12px;
+  border-radius: var(--r-full);
+  border: 1px solid;
+  letter-spacing: 0.2px;
+}
+.tag-b { color: var(--accent-light); border-color: rgba(142,155,255,.25); background: rgba(36,56,184,.08); }
+.tag-g { color: var(--pine-light); border-color: rgba(72,168,126,.25); background: rgba(46,125,91,.08); }
+.tag-r { color: var(--clay-light); border-color: rgba(209,87,75,.25); background: rgba(179,55,44,.08); }
+.tag-v { color: var(--violet-light); border-color: rgba(145,135,218,.25); background: rgba(107,91,181,.08); }
+.tag-o { color: var(--ochre-light); border-color: rgba(216,149,81,.25); background: rgba(181,112,42,.08); }
+.tag-gold { color: #F59E0B; border-color: rgba(245,158,11,.25); background: rgba(255,215,0,.06); }
+
+/* Stats row */
+.hero-stats {
+  display: flex;
+  justify-content: center;
+  gap: 0;
+  max-width: 560px;
+  margin: 0 auto;
+  background: var(--d-surface);
+  border: 1px solid var(--d-line);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+}
+
+.hero-stat {
+  flex: 1;
+  padding: 18px 12px;
+  text-align: center;
+  border-right: 1px solid var(--d-line);
+}
+.hero-stat:last-child { border-right: none; }
+.hero-stat-val {
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: -0.5px;
+  color: var(--d-ink);
+  background: linear-gradient(135deg, var(--accent-light), var(--violet-light));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.hero-stat-lbl {
+  font-size: 10px;
+  color: var(--d-ink3);
+  font-weight: 600;
+  margin-top: 2px;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   COLOUR SWITCHER STRIP
+───────────────────────────────────────────────────────────── */
+.palette-strip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 16px 24px;
+  background: var(--d-surface);
+  border-top: 1px solid var(--d-line);
+  border-bottom: 1px solid var(--d-line);
+}
+
+.palette-strip-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--d-ink3);
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  margin-right: 4px;
+}
+
+.pal-btn {
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: transform .15s, box-shadow .15s, border-color .15s;
+  outline: none;
+  position: relative;
+}
+.pal-btn:hover { transform: scale(1.15); }
+.pal-btn.active {
+  border-color: var(--d-ink);
+  box-shadow: 0 0 0 3px rgba(255,255,255,.12);
+  transform: scale(1.2);
+}
+
+/* ─────────────────────────────────────────────────────────────
+   SECTION WRAPPER
+───────────────────────────────────────────────────────────── */
+.section-wrap {
+  padding: 80px 40px 60px;
+  max-width: 1480px;
+  margin: 0 auto;
+}
+
+.section-head {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 48px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--d-line);
+}
+
+.section-num {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--d-ink3);
+  font-family: var(--mono);
+  letter-spacing: 1px;
+}
+
+.section-titles .eyebrow {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--accent-light);
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  margin-bottom: 3px;
+}
+
+.section-titles h2 {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  color: var(--d-ink);
+}
+
+.section-count {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 4px 10px;
+  background: var(--accent-wash);
+  color: var(--accent-light);
+  border-radius: var(--r-full);
+  border: 1px solid rgba(142,155,255,.2);
+}
+
+.divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--d-line), transparent);
+  max-width: 1480px;
+  margin: 0 auto;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   SCREENS GRID
+───────────────────────────────────────────────────────────── */
+.screens {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+  gap: 48px 36px;
+  align-items: start;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   PHONE SHELL
+───────────────────────────────────────────────────────────── */
+.phone-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.phone-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--d-ink3);
+  text-transform: uppercase;
+  letter-spacing: 0.9px;
+  text-align: center;
+}
+
+.phone-sub {
+  font-size: 10px;
+  color: var(--d-ink3);
+  opacity: .6;
+  text-align: center;
+  margin-top: -10px;
+}
+
+.phone {
+  width: 270px;
+  position: relative;
+  background: var(--d-surface);
+  border-radius: 40px;
+  border: 1.5px solid var(--d-line2);
+  box-shadow:
+    0 0 0 1px var(--d-bg),
+    0 2px 0 2px var(--d-line),
+    0 50px 100px -20px rgba(0,0,0,.7),
+    0 20px 40px -10px rgba(0,0,0,.5);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: transform .3s cubic-bezier(.34,1.56,.64,1), box-shadow .3s ease;
+}
+
+.phone:hover {
+  transform: translateY(-6px) scale(1.01);
+  box-shadow:
+    0 0 0 1px var(--d-bg),
+    0 2px 0 2px var(--d-line),
+    0 70px 120px -20px rgba(0,0,0,.8),
+    0 0 60px -10px rgba(36,56,184,.15);
+}
+
+/* Dynamic Island */
+.phone::before {
+  content: '';
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 90px; height: 26px;
+  background: #000;
+  border-radius: 14px;
+  z-index: 30;
+}
+
+/* Side button */
+.phone::after {
+  content: '';
+  position: absolute;
+  right: -3px;
+  top: 110px;
+  width: 3px; height: 60px;
+  background: var(--d-line2);
+  border-radius: 0 2px 2px 0;
+}
+
+.phone-inner {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding-top: 44px;
+  overflow: hidden;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   STATUS BAR
+───────────────────────────────────────────────────────────── */
+.sb {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 18px 5px;
+  flex-shrink: 0;
+}
+.sb-time { font-size: 11px; font-weight: 700; color: var(--d-ink2); font-family: var(--mono); }
+.sb-icons { display: flex; gap: 5px; align-items: center; }
+.sb-icon { font-size: 10px; color: var(--d-ink2); }
+.sb-bat {
+  width: 20px; height: 10px;
+  border: 1.5px solid var(--d-ink3);
+  border-radius: 2px;
+  position: relative;
+}
+.sb-bat::after {
+  content: '';
+  position: absolute;
+  top: 50%; right: -5px;
+  transform: translateY(-50%);
+  width: 3px; height: 5px;
+  background: var(--d-ink3);
+  border-radius: 0 1px 1px 0;
+}
+.sb-bat-fill {
+  position: absolute;
+  inset: 2px;
+  right: 2px;
+  background: #48A87E;
+  border-radius: 1px;
+  width: 70%;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   APP BAR
+───────────────────────────────────────────────────────────── */
+.ab {
+  display: flex;
+  align-items: center;
+  padding: 8px 14px 9px;
+  border-bottom: 1px solid var(--d-line);
+  gap: 8px;
+  flex-shrink: 0;
+  background: var(--d-surface);
+}
+
+.ab-back { font-size: 18px; color: var(--d-ink2); line-height: 1; cursor: pointer; }
+
+.ab-logo {
+  width: 24px; height: 24px;
+  background: linear-gradient(135deg, var(--accent), var(--violet));
+  border-radius: 7px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+.ab-titles { flex: 1; min-width: 0; }
+.ab-title {
+  font-size: 13px; font-weight: 800;
+  color: var(--d-ink); letter-spacing: -0.3px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.ab-sub { font-size: 9px; color: var(--d-ink3); font-weight: 500; margin-top: 0.5px; }
+
+.ab-badge-offline {
+  font-size: 7px; font-weight: 800;
+  padding: 2px 5px;
+  background: var(--accent-wash);
+  color: var(--accent-light);
+  border-radius: 4px;
+  letter-spacing: 0.3px;
+}
+
+.ab-badge-pro {
+  font-size: 7.5px; font-weight: 800;
+  padding: 3px 7px;
+  background: linear-gradient(90deg, var(--gold-a), var(--gold-b));
+  color: #fff;
+  border-radius: var(--r-full);
+  box-shadow: 0 2px 8px rgba(255,140,0,.4);
+}
+
+.ab-avatar {
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), var(--violet));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 800; color: #fff;
+  flex-shrink: 0;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   SCREEN BODY
+───────────────────────────────────────────────────────────── */
+.sb-body {
+  flex: 1;
+  background: var(--d-canvas);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.p10 { padding: 10px 14px; }
+.p12 { padding: 12px 14px; }
+.gap6 { display: flex; flex-direction: column; gap: 6px; }
+.gap8 { display: flex; flex-direction: column; gap: 8px; }
+
+/* ─────────────────────────────────────────────────────────────
+   BOTTOM NAV
+───────────────────────────────────────────────────────────── */
+.bnav {
+  display: flex;
+  background: var(--d-surface);
+  border-top: 1px solid var(--d-line);
+  height: 56px;
+  flex-shrink: 0;
+  padding-bottom: 4px;
+}
+
+.bni {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  position: relative;
+  cursor: pointer;
+}
+
+.bni.on::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 20%; right: 20%;
+  height: 2.5px;
+  background: linear-gradient(90deg, var(--accent), var(--accent-light));
+  border-radius: 0 0 3px 3px;
+}
+
+.bni-ico { font-size: 18px; line-height: 1; }
+.bni-lbl {
+  font-size: 8.5px;
+  font-weight: 600;
+  color: var(--d-ink3);
+  letter-spacing: 0.1px;
+}
+.bni.on .bni-lbl { color: var(--d-ink); }
+
+/* ─────────────────────────────────────────────────────────────
+   COMMON INNER COMPONENTS
+───────────────────────────────────────────────────────────── */
+
+/* Greeting */
+.greeting { padding: 10px 14px 6px; }
+.g-time { font-size: 9.5px; color: var(--d-ink3); font-weight: 500; display: flex; align-items: center; gap: 4px; }
+.g-name { font-size: 22px; font-weight: 800; color: var(--d-ink); letter-spacing: -0.5px; margin-top: 1px; }
+
+/* Metrics row */
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  padding: 0 14px;
+}
+
+.m-card {
+  background: var(--d-surface);
+  border: 1px solid var(--d-line);
+  border-radius: var(--r-md);
+  padding: 8px 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  position: relative;
+  overflow: hidden;
+}
+
+.m-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+}
+
+.m-card.pdf::before  { background: linear-gradient(90deg, var(--pdf), transparent); }
+.m-card.doc::before  { background: linear-gradient(90deg, var(--doc), transparent); }
+.m-card.xls::before  { background: linear-gradient(90deg, var(--xls), transparent); }
+
+.m-ico { font-size: 13px; line-height: 1; }
+.m-val { font-size: 11.5px; font-weight: 800; color: var(--d-ink); letter-spacing: -0.2px; }
+.m-lbl { font-size: 8px; color: var(--d-ink3); font-weight: 500; }
+
+/* Search */
+.search-row { display: flex; gap: 6px; padding: 0 14px; }
+.search-field {
+  flex: 1;
+  background: var(--d-s2);
+  border: 1px solid var(--d-line);
+  border-radius: var(--r-md);
+  height: 36px;
+  display: flex; align-items: center;
+  padding: 0 11px;
+  gap: 7px;
+  font-size: 10px;
+  color: var(--d-ink3);
+}
+.search-field-icon { font-size: 12px; }
+
+.scan-fab {
+  width: 36px; height: 36px;
+  background: var(--accent);
+  border-radius: var(--r-md);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(36,56,184,.4);
+}
+
+/* Chips / filter pills */
+.chips-row {
+  display: flex;
+  gap: 5px;
+  padding: 0 14px;
+  overflow: hidden;
+}
+
+.chip {
+  padding: 4px 10px;
+  border-radius: var(--r-sm);
+  font-size: 9px;
+  font-weight: 700;
+  white-space: nowrap;
+  background: var(--d-s2);
+  border: 1px solid var(--d-line);
+  color: var(--d-ink3);
+  transition: all .15s;
+}
+
+.chip.on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(36,56,184,.35);
+}
+
+/* Section heading */
+.list-hd {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 14px;
+  margin-top: 10px;
+  margin-bottom: 5px;
+}
+.list-hd-t { font-size: 11px; font-weight: 700; color: var(--d-ink); }
+.list-hd-a { font-size: 9px; font-weight: 600; color: var(--accent-light); }
+
+/* Tool group */
+.tool-group {
+  margin: 0 14px;
+  background: var(--d-surface);
+  border: 1px solid var(--d-line);
+  border-radius: var(--r-md);
+  overflow: hidden;
+}
+
+.tool-row-inner {
+  display: flex;
+  border-bottom: 1px solid var(--d-line);
+}
+.tool-row-inner:last-child { border-bottom: none; }
+
+.tool-cell {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 10px;
+  border-right: 1px solid var(--d-line);
+}
+.tool-cell:last-child { border-right: none; }
+
+.type-mark {
+  width: 28px; height: 28px;
+  border-radius: 7px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+
+.tc-n { font-size: 9px; font-weight: 700; color: var(--d-ink); line-height: 1.3; }
+.tc-s { font-size: 7.5px; color: var(--d-ink3); margin-top: 1px; }
+
+/* File items */
+.fi {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 10px;
+  background: var(--d-surface);
+  border-radius: var(--r-md);
+  border: 1px solid var(--d-line);
+  transition: border-color .15s, background .15s;
+}
+
+.fi:hover { border-color: var(--d-line2); background: var(--d-s2); }
+
+.fi-icon {
+  width: 30px; height: 30px;
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.fi-n { font-size: 9.5px; font-weight: 600; color: var(--d-ink); line-height: 1.3; }
+.fi-m { font-size: 8px; color: var(--d-ink3); margin-top: 1px; }
+
+.fi-ext {
+  font-size: 7px; font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 4px;
+  color: #fff;
+  margin-left: auto;
+  letter-spacing: 0.3px;
+  flex-shrink: 0;
+}
+
+/* Generic label */
+.glbl {
+  font-size: 9px; font-weight: 700;
+  color: var(--d-ink3);
+  text-transform: uppercase;
+  letter-spacing: 0.9px;
+  padding: 0 2px;
+}
+
+/* Primary button */
+.btn-p {
+  background: var(--accent);
+  color: #fff;
+  font-size: 11px; font-weight: 700;
+  text-align: center;
+  padding: 10px;
+  border-radius: var(--r-md);
+  box-shadow: 0 4px 14px rgba(36,56,184,.35);
+  letter-spacing: -0.1px;
+}
+
+.btn-g {
+  background: var(--d-s2);
+  color: var(--d-ink2);
+  font-size: 11px; font-weight: 600;
+  text-align: center;
+  padding: 10px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--d-line);
+}
+
+/* Input field */
+.inp {
+  background: var(--d-s2);
+  border: 1px solid var(--d-line);
+  border-radius: var(--r-md);
+  height: 38px;
+  display: flex; align-items: center;
+  padding: 0 11px;
+  gap: 8px;
+  font-size: 10px;
+  color: var(--d-ink3);
+}
+
+.inp-lbl { font-size: 9.5px; font-weight: 600; color: var(--d-ink2); }
+
+/* Toggle */
+.tgl {
+  width: 30px; height: 17px;
+  background: var(--accent);
+  border-radius: var(--r-full);
+  position: relative;
+  flex-shrink: 0;
+}
+.tgl::after {
+  content: '';
+  position: absolute;
+  right: 2px; top: 2px;
+  width: 13px; height: 13px;
+  background: #fff;
+  border-radius: 50%;
+  box-shadow: 0 1px 4px rgba(0,0,0,.3);
+}
+.tgl.off { background: var(--d-s3); }
+.tgl.off::after { right: auto; left: 2px; }
+
+/* Chevron */
+.chev { font-size: 12px; color: var(--d-line2); }
+
+/* ─────────────────────────────────────────────────────────────
+   SPLASH
+───────────────────────────────────────────────────────────── */
+.splash {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: var(--d-canvas);
+  gap: 14px;
+  position: relative;
+  overflow: hidden;
+}
+
+.splash::before {
+  content: '';
+  position: absolute;
+  width: 300px; height: 300px;
+  background: radial-gradient(circle, rgba(36,56,184,.2), transparent 70%);
+  top: -50px;
+}
+
+.splash-logo {
+  width: 72px; height: 72px;
+  background: linear-gradient(135deg, var(--accent), var(--violet));
+  border-radius: 22px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 36px;
+  box-shadow: 0 20px 50px rgba(36,56,184,.5);
+  position: relative;
+  z-index: 1;
+  animation: logoFloat 3s ease-in-out infinite;
+}
+
+@keyframes logoFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-4px); }
+}
+
+.splash-name {
+  font-size: 24px; font-weight: 900;
+  color: var(--d-ink); letter-spacing: -0.6px;
+  position: relative; z-index: 1;
+}
+
+.splash-tag {
+  font-size: 9.5px; color: var(--d-ink3); font-weight: 500;
+  position: relative; z-index: 1;
+}
+
+.splash-dots {
+  display: flex; gap: 5px;
+  position: relative; z-index: 1;
+  margin-top: 8px;
+}
+
+.s-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: sDot 1.5s ease-in-out infinite;
+}
+.s-dot:nth-child(2) { animation-delay: .2s; opacity: .7; }
+.s-dot:nth-child(3) { animation-delay: .4s; opacity: .4; }
+
+@keyframes sDot {
+  0%, 80%, 100% { transform: scale(.6); }
+  40% { transform: scale(1); }
+}
+
+/* ─────────────────────────────────────────────────────────────
+   ONBOARDING
+───────────────────────────────────────────────────────────── */
+.onb-top {
+  flex: 1;
+  background: var(--d-canvas);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.onb-illo {
+  background: linear-gradient(135deg, var(--accent-wash), rgba(107,91,181,.08));
+  border: 1px solid rgba(142,155,255,.15);
+  border-radius: var(--r-lg);
+  height: 130px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 50px;
+  position: relative;
+  overflow: hidden;
+}
+
+.onb-illo::before {
+  content: '';
+  position: absolute;
+  width: 120px; height: 120px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(36,56,184,.2), transparent 70%);
+  top: -40px; left: -20px;
+}
+
+.onb-ttl { font-size: 16px; font-weight: 800; color: var(--d-ink); letter-spacing: -0.3px; }
+.onb-body { font-size: 9.5px; color: var(--d-ink3); line-height: 1.65; }
+
+.onb-dots { display: flex; gap: 5px; }
+.onb-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--d-line2); }
+.onb-dot.on { background: var(--accent); width: 20px; border-radius: 3px; }
+
+.onb-bottom {
+  background: linear-gradient(160deg, rgba(36,56,184,.2), rgba(107,91,181,.15));
+  border-top: 1px solid rgba(142,155,255,.15);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   AUTH
+───────────────────────────────────────────────────────────── */
+.auth-body {
+  flex: 1;
+  background: var(--d-canvas);
+  padding: 16px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  overflow: hidden;
+}
+
+.auth-logo-row { display: flex; align-items: center; gap: 9px; }
+.auth-title { font-size: 17px; font-weight: 800; color: var(--d-ink); letter-spacing: -0.3px; }
+.auth-sub { font-size: 9.5px; color: var(--d-ink3); }
+
+.divd {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 9px; color: var(--d-ink3);
+}
+.divd::before, .divd::after {
+  content: ''; flex: 1;
+  height: 1px; background: var(--d-line);
+}
+
+.social-btn {
+  display: flex; align-items: center; justify-content: center; gap: 7px;
+  background: var(--d-s2);
+  border: 1px solid var(--d-line);
+  border-radius: var(--r-md);
+  padding: 8px;
+  font-size: 10px; font-weight: 600; color: var(--d-ink);
+}
+
+.auth-switch { text-align: center; font-size: 9px; color: var(--d-ink3); }
+.auth-link { color: var(--accent-light); font-weight: 700; }
+
+/* ─────────────────────────────────────────────────────────────
+   SCAN
+───────────────────────────────────────────────────────────── */
+.scan-vf {
+  flex: 1;
+  background: #000;
+  position: relative;
+  overflow: hidden;
+}
+
+.scan-vf-bg {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(160deg, #0a0d12, #060809);
+}
+
+.scan-corner {
+  position: absolute;
+  width: 24px; height: 24px;
+  border-color: var(--accent-light);
+  border-style: solid;
+}
+.sc-tl { top: 18px; left: 18px; border-width: 2.5px 0 0 2.5px; border-radius: 4px 0 0 0; }
+.sc-tr { top: 18px; right: 18px; border-width: 2.5px 2.5px 0 0; border-radius: 0 4px 0 0; }
+.sc-bl { bottom: 18px; left: 18px; border-width: 0 0 2.5px 2.5px; border-radius: 0 0 0 4px; }
+.sc-br { bottom: 18px; right: 18px; border-width: 0 2.5px 2.5px 0; border-radius: 0 0 4px 0; }
+
+.scan-line-anim {
+  position: absolute;
+  left: 14px; right: 14px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--accent-light), transparent);
+  top: 35%;
+  animation: scanLine 2.5s ease-in-out infinite;
+}
+@keyframes scanLine {
+  0%, 100% { top: 15%; opacity: .8; }
+  50% { top: 75%; opacity: 1; }
+}
+
+.scan-doc-guide {
+  position: absolute;
+  inset: 18px;
+  border: 1px dashed rgba(142,155,255,.15);
+  border-radius: 6px;
+}
+
+.scan-bar {
+  background: rgba(0,0,0,.7);
+  backdrop-filter: blur(10px);
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid rgba(255,255,255,.06);
+  flex-shrink: 0;
+}
+
+.scan-hint {
+  font-size: 8.5px;
+  color: rgba(255,255,255,.5);
+}
+
+.scan-caps {
+  width: 48px; height: 48px;
+  background: var(--accent);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+  box-shadow: 0 8px 24px rgba(36,56,184,.5);
+}
+
+/* ─────────────────────────────────────────────────────────────
+   TOOL HUB CARDS
+───────────────────────────────────────────────────────────── */
+.hub-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 0 14px;
+}
+
+.hub-card {
+  background: var(--d-surface);
+  border: 1px solid var(--d-line);
+  border-radius: var(--r-md);
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  transition: border-color .15s;
+}
+.hub-card:hover { border-color: var(--d-line2); }
+
+.hub-ico {
+  width: 30px; height: 30px;
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px;
+}
+
+.hub-n { font-size: 9.5px; font-weight: 700; color: var(--d-ink); }
+.hub-s { font-size: 7.5px; color: var(--d-ink3); line-height: 1.4; }
+
+/* ─────────────────────────────────────────────────────────────
+   SETTINGS
+───────────────────────────────────────────────────────────── */
+.stt-lbl {
+  font-size: 9px; font-weight: 700;
+  color: var(--d-ink3);
+  text-transform: uppercase;
+  letter-spacing: 0.9px;
+  padding: 7px 14px 3px;
+}
+
+.stt-grp {
+  margin: 0 14px;
+  background: var(--d-surface);
+  border: 1px solid var(--d-line);
+  border-radius: var(--r-md);
+  overflow: hidden;
+  margin-bottom: 4px;
+}
+
+.stt-row {
+  display: flex;
+  align-items: center;
+  padding: 9px 10px;
+  gap: 9px;
+  border-bottom: 1px solid var(--d-line);
+}
+.stt-row:last-child { border-bottom: none; }
+
+.stt-ico {
+  width: 25px; height: 25px;
+  border-radius: 7px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+.stt-n { font-size: 10px; font-weight: 600; color: var(--d-ink); flex: 1; }
+.stt-v { font-size: 9px; color: var(--d-ink3); }
+.stt-danger { color: var(--clay-light); }
+
+/* ─────────────────────────────────────────────────────────────
+   NOTES
+───────────────────────────────────────────────────────────── */
+.note-card {
+  background: var(--d-surface);
+  border: 1px solid var(--d-line);
+  border-radius: var(--r-md);
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  position: relative;
+  overflow: hidden;
+}
+
+.note-card::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 3px;
+}
+
+.note-card.work::before { background: var(--accent); }
+.note-card.personal::before { background: var(--pine); }
+.note-card.ideas::before { background: var(--ochre); }
+
+.nc-tag {
+  font-size: 7px; font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 4px;
+  display: inline-block;
+  align-self: flex-start;
+  margin-left: 8px;
+}
+.nc-n { font-size: 10px; font-weight: 700; color: var(--d-ink); margin-left: 8px; }
+.nc-p { font-size: 8.5px; color: var(--d-ink3); line-height: 1.5; margin-left: 8px; }
+.nc-d { font-size: 7.5px; color: var(--d-line2); font-weight: 500; margin-left: 8px; }
+
+.fab-btn {
+  position: absolute;
+  bottom: 62px; right: 12px;
+  width: 40px; height: 40px;
+  background: linear-gradient(135deg, var(--accent), var(--violet));
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+  box-shadow: 0 8px 24px rgba(36,56,184,.5);
+  z-index: 5;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   NOTE EDITOR
+───────────────────────────────────────────────────────────── */
+.editor-tb {
+  display: flex;
+  background: var(--d-surface);
+  border-bottom: 1px solid var(--d-line);
+  border-top: 1px solid var(--d-line);
+  padding: 5px 10px;
+  gap: 3px;
+  overflow-x: auto;
+  flex-shrink: 0;
+}
+.editor-tb::-webkit-scrollbar { display: none; }
+
+.et {
+  width: 26px; height: 26px;
+  border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px;
+  color: var(--d-ink3);
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.et.on {
+  background: var(--accent-wash);
+  color: var(--accent-light);
+}
+
+.editor-area {
+  flex: 1;
+  padding: 12px 14px;
+  font-size: 10px;
+  color: var(--d-ink);
+  line-height: 1.85;
+  overflow: hidden;
+}
+
+.ed-h1 { font-size: 13px; font-weight: 800; color: var(--d-ink); margin-bottom: 7px; letter-spacing: -0.2px; }
+.ed-h2 { font-size: 10px; font-weight: 700; color: var(--accent-light); margin-bottom: 4px; }
+.ed-p  { font-size: 9px; color: var(--d-ink3); line-height: 1.7; }
+
+.editor-footer {
+  background: var(--d-surface);
+  border-top: 1px solid var(--d-line);
+  padding: 6px 12px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-shrink: 0;
+}
+.ef-stat { font-size: 9px; color: var(--d-ink3); font-weight: 500; }
+.ef-export { font-size: 9px; color: var(--accent-light); font-weight: 700; margin-left: auto; }
+
+/* ─────────────────────────────────────────────────────────────
+   JOBS / HISTORY
+───────────────────────────────────────────────────────────── */
+.job-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  background: var(--d-surface);
+  border: 1px solid var(--d-line);
+  border-radius: var(--r-md);
+  padding: 9px 10px;
+}
+
+.job-ico {
+  width: 32px; height: 32px;
+  border-radius: 9px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.job-n { font-size: 10px; font-weight: 600; color: var(--d-ink); }
+.job-m { font-size: 8px; color: var(--d-ink3); margin-top: 1px; }
+
+.badge-ok   { font-size: 7px; font-weight: 800; padding: 2.5px 7px; border-radius: 4px; background: rgba(72,168,126,.15); color: var(--xls); border: 1px solid rgba(72,168,126,.2); margin-left: auto; }
+.badge-fail { font-size: 7px; font-weight: 800; padding: 2.5px 7px; border-radius: 4px; background: rgba(209,87,75,.15); color: var(--pdf); border: 1px solid rgba(209,87,75,.2); margin-left: auto; }
+
+/* ─────────────────────────────────────────────────────────────
+   QUALITY TOGGLE ROWS
+───────────────────────────────────────────────────────────── */
+.qtoggle {
+  display: flex;
+  gap: 5px;
+  padding: 0 14px;
+}
+.qt {
+  flex: 1;
+  padding: 7px 4px;
+  border-radius: 7px;
+  text-align: center;
+  font-size: 8.5px;
+  font-weight: 700;
+  background: var(--d-s2);
+  color: var(--d-ink3);
+  border: 1px solid transparent;
+}
+.qt.on {
+  background: var(--accent-wash);
+  color: var(--accent-light);
+  border-color: rgba(142,155,255,.2);
+}
+
+/* ─────────────────────────────────────────────────────────────
+   PROGRESS BAR
+───────────────────────────────────────────────────────────── */
+.pbar { height: 4px; background: var(--d-line); border-radius: 100px; overflow: hidden; }
+.pbar-fill {
+  height: 100%;
+  border-radius: 100px;
+  background: linear-gradient(90deg, var(--accent), var(--accent-light));
+}
+
+/* ─────────────────────────────────────────────────────────────
+   PAYWALL
+───────────────────────────────────────────────────────────── */
+.paywall-sheet {
+  flex: 1;
+  background: #0D0F14;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.pw-handle {
+  width: 34px; height: 3.5px;
+  background: var(--d-line2);
+  border-radius: 100px;
+  margin: 9px auto 0;
+  flex-shrink: 0;
+}
+
+.pw-hero {
+  padding: 12px 14px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.pw-crown {
+  width: 52px; height: 52px;
+  background: linear-gradient(135deg, var(--gold-a), var(--gold-b));
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 26px;
+  box-shadow: 0 10px 30px rgba(255,140,0,.45);
+  margin-bottom: 2px;
+}
+
+.pw-ttl { font-size: 15px; font-weight: 900; color: var(--d-ink); letter-spacing: -0.3px; }
+.pw-sub { font-size: 8.5px; color: var(--d-ink3); }
+
+.pw-feats {
+  padding: 0 14px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 3.5px;
+  flex-shrink: 0;
+}
+
+.pw-feat {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 8.5px;
+  color: var(--d-ink2);
+}
+.pw-check { color: var(--xls); font-weight: 800; font-size: 10px; }
+
+.pw-plans {
+  padding: 0 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.pw-plan {
+  border: 1px solid var(--d-line);
+  border-radius: var(--r-md);
+  padding: 9px 10px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  position: relative;
+  background: var(--d-surface);
+  cursor: pointer;
+  transition: border-color .15s, background .15s;
+}
+
+.pw-plan.on {
+  border-color: var(--accent);
+  background: rgba(36,56,184,.08);
+}
+
+.pw-plan-badge {
+  position: absolute;
+  top: -8px; left: 50%;
+  transform: translateX(-50%);
+  background: #F59E0B;
+  color: #fff;
+  font-size: 7px; font-weight: 800;
+  padding: 2.5px 9px;
+  border-radius: var(--r-full);
+  white-space: nowrap;
+}
+
+.pw-radio {
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  border: 2px solid var(--d-line2);
+  flex-shrink: 0;
+}
+.pw-radio.on { border-color: var(--accent); background: var(--accent); }
+
+.pw-pi { flex: 1; }
+.pw-pn { font-size: 10px; font-weight: 700; color: var(--d-ink); }
+.pw-ps { font-size: 8px; color: var(--d-ink3); }
+.pw-pr { font-size: 11.5px; font-weight: 800; color: var(--d-ink); }
+.pw-pr-old { font-size: 8px; text-decoration: line-through; color: var(--d-ink3); }
+
+.pw-cta {
+  margin: 7px 14px 4px;
+  padding: 11px;
+  border-radius: var(--r-md);
+  background: linear-gradient(135deg, var(--gold-a), var(--gold-b));
+  color: #fff;
+  font-size: 11px; font-weight: 800;
+  text-align: center;
+  box-shadow: 0 6px 20px rgba(255,140,0,.4);
+  flex-shrink: 0;
+}
+
+.pw-footer {
+  text-align: center;
+  font-size: 7.5px;
+  color: var(--d-ink3);
+  padding: 4px 14px 8px;
+  line-height: 1.5;
+  flex-shrink: 0;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   PROFILE
+───────────────────────────────────────────────────────────── */
+.prof-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 16px 14px 10px;
+  gap: 6px;
+  background: linear-gradient(160deg, rgba(36,56,184,.12), transparent);
+  border-bottom: 1px solid var(--d-line);
+  flex-shrink: 0;
+}
+
+.prof-av {
+  width: 64px; height: 64px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), var(--violet));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 28px; font-weight: 800; color: #fff;
+  box-shadow: 0 12px 30px rgba(36,56,184,.4);
+  border: 3px solid rgba(255,255,255,.08);
+}
+
+.prof-name { font-size: 15px; font-weight: 800; color: var(--d-ink); letter-spacing: -0.3px; }
+.prof-email { font-size: 9.5px; color: var(--d-ink3); }
+
+.prof-pro {
+  display: flex; align-items: center; gap: 4px;
+  background: linear-gradient(90deg, var(--gold-a), var(--gold-b));
+  color: #fff;
+  font-size: 8.5px; font-weight: 800;
+  padding: 4px 11px;
+  border-radius: var(--r-full);
+  box-shadow: 0 4px 12px rgba(255,140,0,.3);
+}
+
+.prof-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  padding: 10px 14px;
+  flex-shrink: 0;
+}
+
+.ps {
+  background: var(--d-surface);
+  border: 1px solid var(--d-line);
+  border-radius: var(--r-md);
+  padding: 9px 6px;
+  text-align: center;
+}
+.ps-v { font-size: 16px; font-weight: 900; color: var(--d-ink); letter-spacing: -0.3px; }
+.ps-l { font-size: 7.5px; color: var(--d-ink3); margin-top: 1px; }
+
+/* ─────────────────────────────────────────────────────────────
+   MERGE / SPLIT / COMPRESS
+───────────────────────────────────────────────────────────── */
+.drop-zone {
+  margin: 0 14px;
+  background: var(--d-s2);
+  border: 1.5px dashed var(--d-line2);
+  border-radius: var(--r-md);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+}
+
+.dz-ico { font-size: 22px; }
+.dz-ttl { font-size: 10px; font-weight: 700; color: var(--accent-light); }
+.dz-sub { font-size: 8px; color: var(--d-ink3); }
+
+.merge-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 10px;
+  background: var(--d-surface);
+  border: 1px solid var(--d-line);
+  border-radius: var(--r-md);
+}
+
+.drag-h { font-size: 12px; color: var(--d-ink3); }
+.merge-num {
+  width: 18px; height: 18px;
+  background: var(--accent-wash);
+  border-radius: 5px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 8px; font-weight: 800; color: var(--accent-light);
+  flex-shrink: 0;
+}
+
+.compress-preview {
+  margin: 0 14px;
+  background: var(--d-surface);
+  border: 1px solid var(--d-line);
+  border-radius: var(--r-md);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.size-compare {
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+}
+
+.sz {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sz-val { font-size: 13px; font-weight: 900; color: var(--d-ink); letter-spacing: -0.3px; }
+.sz-val.good { color: var(--xls); }
+.sz-lbl { font-size: 7.5px; color: var(--d-ink3); }
+
+.sz-arrow { font-size: 14px; color: var(--accent-light); padding-bottom: 4px; }
+
+/* ─────────────────────────────────────────────────────────────
+   ANNOTATE
+───────────────────────────────────────────────────────────── */
+.ann-tb {
+  display: flex;
+  background: var(--d-surface);
+  border-bottom: 1px solid var(--d-line);
+  padding: 6px 10px;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.at {
+  width: 28px; height: 28px;
+  border-radius: 7px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px;
+  background: var(--d-s2);
+  color: var(--d-ink3);
+}
+.at.on { background: var(--accent-wash); color: var(--accent-light); }
+
+.ann-canvas {
+  flex: 1;
+  background: #fff;
+  margin: 8px 12px;
+  border-radius: 6px;
+  position: relative;
+  overflow: hidden;
+}
+
+.ann-text {
+  padding: 10px 10px 0;
+  font-size: 8px;
+  color: #222;
+  line-height: 1.8;
+}
+
+.ann-hl {
+  position: absolute;
+  background: rgba(255,220,0,.35);
+  height: 12px;
+}
+
+.ann-sig {
+  position: absolute;
+  font-family: cursive;
+  font-size: 13px;
+  color: #1E3A8A;
+  transform: rotate(-6deg);
+}
+
+.ann-colors {
+  display: flex;
+  gap: 5px;
+  padding: 5px 12px;
+  flex-shrink: 0;
+  justify-content: center;
+}
+
+.ann-col {
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  border: 1.5px solid transparent;
+}
+.ann-col.on { border-color: var(--d-ink); transform: scale(1.2); }
+
+/* ─────────────────────────────────────────────────────────────
+   LIGHT MODE PHONES
+───────────────────────────────────────────────────────────── */
+.phone.light {
+  background: var(--l-surface);
+  border-color: var(--l-line2);
+  box-shadow:
+    0 0 0 1px #fff,
+    0 50px 100px -20px rgba(0,0,0,.25),
+    0 20px 40px -10px rgba(0,0,0,.15);
+}
+
+.light .sb-time { color: var(--l-ink2); }
+.light .sb-icon { color: var(--l-ink2); }
+.light .ab { background: var(--l-surface); border-color: var(--l-line); }
+.light .ab-title { color: var(--l-ink); }
+.light .ab-sub { color: var(--l-ink3); }
+.light .ab-back { color: var(--l-ink2); }
+.light .sb-body { background: var(--l-canvas); }
+.light .m-card { background: var(--l-surface); border-color: var(--l-line); }
+.light .m-val { color: var(--l-ink); }
+.light .m-lbl { color: var(--l-ink3); }
+.light .g-name { color: var(--l-ink); }
+.light .g-time { color: var(--l-ink3); }
+.light .search-field { background: var(--l-surface); border-color: var(--l-line); color: var(--l-ink3); }
+.light .chip { background: var(--l-surface); border-color: var(--l-line); color: var(--l-ink2); }
+.light .tool-group { background: var(--l-surface); border-color: var(--l-line); }
+.light .tool-row-inner { border-color: var(--l-canvas); }
+.light .tool-cell { border-color: var(--l-canvas); }
+.light .tc-n { color: var(--l-ink); }
+.light .tc-s { color: var(--l-ink3); }
+.light .fi { background: var(--l-surface); border-color: var(--l-line); }
+.light .fi-n { color: var(--l-ink); }
+.light .fi-m { color: var(--l-ink3); }
+.light .list-hd-t { color: var(--l-ink); }
+.light .bnav { background: var(--l-surface); border-color: var(--l-line); }
+.light .bni-lbl { color: var(--l-ink3); }
+.light .bni.on .bni-lbl { color: var(--l-ink); }
+.light .stt-grp { background: var(--l-surface); border-color: var(--l-line); }
+.light .stt-row { border-color: var(--l-canvas); }
+.light .stt-n { color: var(--l-ink); }
+.light .stt-v { color: var(--l-ink3); }
+.light .stt-lbl { color: var(--l-ink3); }
+
+/* ─────────────────────────────────────────────────────────────
+   PALETTE SHOWCASE GRID (colour theme grid)
+───────────────────────────────────────────────────────────── */
+.palette-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding: 0 14px;
+}
+
+.pal-card {
+  background: var(--d-surface);
+  border: 1px solid var(--d-line);
+  border-radius: var(--r-md);
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.pal-swatch {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  box-shadow: 0 4px 10px rgba(0,0,0,.3);
+}
+
+.pal-name { font-size: 9.5px; font-weight: 700; color: var(--d-ink); }
+.pal-desc { font-size: 7.5px; color: var(--d-ink3); }
+
+/* ─────────────────────────────────────────────────────────────
+   FOOTER
+───────────────────────────────────────────────────────────── */
+.footer {
+  text-align: center;
+  padding: 60px 24px 80px;
+  border-top: 1px solid var(--d-line);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.footer-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.footer-txt {
+  font-size: 12px;
+  color: var(--d-ink3);
+  line-height: 1.7;
+}
+
+.footer-meta {
+  font-size: 10px;
+  color: var(--d-line2);
+  font-family: var(--mono);
+}
+
+/* ─────────────────────────────────────────────────────────────
+   RESPONSIVE
+───────────────────────────────────────────────────────────── */
+@media (max-width: 700px) {
+  .section-wrap { padding: 60px 20px 40px; }
+  .hero { padding: 110px 24px 80px; }
+  .screens { grid-template-columns: 1fr; justify-items: center; }
+  .topnav-pills { display: none; }
+  .phone { width: 260px; }
+}
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════════
+  TOP NAV
+════════════════════════════════════════════════════════════ -->
+<nav class="topnav" role="navigation" aria-label="Main navigation">
+  <a href="#top" class="topnav-brand">
+    <div class="brand-mark" id="brand-mark">📄</div>
+    <span class="brand-name">Doc<span>Xpress</span></span>
+  </a>
+
+  <div class="topnav-pills" role="list">
+    <a href="#s-auth"    class="pill" role="listitem">Auth</a>
+    <a href="#s-home"    class="pill" role="listitem">Home</a>
+    <a href="#s-files"   class="pill" role="listitem">Files</a>
+    <a href="#s-scan"    class="pill" role="listitem">Scan</a>
+    <a href="#s-tools"   class="pill" role="listitem">Tools</a>
+    <a href="#s-convert" class="pill" role="listitem">Convert</a>
+    <a href="#s-notes"   class="pill" role="listitem">Notes</a>
+    <a href="#s-history" class="pill" role="listitem">History</a>
+    <a href="#s-settings" class="pill" role="listitem">Settings</a>
+    <a href="#s-paywall" class="pill" role="listitem">Paywall</a>
+    <a href="#s-light"   class="pill" role="listitem">Light</a>
+  </div>
+
+  <div class="topnav-right">
+    <div class="theme-toggle" role="group" aria-label="Color palette">
+      <button class="tt-btn active" title="Indigo" onclick="setPalette('indigo')" style="background:none;border:none;cursor:pointer;font-size:12px;">🔵</button>
+      <button class="tt-btn" title="Pine"   onclick="setPalette('pine')"   style="background:none;border:none;cursor:pointer;font-size:12px;">🟢</button>
+      <button class="tt-btn" title="Clay"   onclick="setPalette('clay')"   style="background:none;border:none;cursor:pointer;font-size:12px;">🔴</button>
+      <button class="tt-btn" title="Violet" onclick="setPalette('violet')" style="background:none;border:none;cursor:pointer;font-size:12px;">🟣</button>
+    </div>
+  </div>
+</nav>
+
+<!-- ═══════════════════════════════════════════════════════════
+  HERO
+════════════════════════════════════════════════════════════ -->
+<section class="hero" id="top">
+  <div class="hero-glow hero-glow-a"></div>
+  <div class="hero-glow hero-glow-b"></div>
+  <div class="hero-glow hero-glow-c"></div>
+
+  <div class="hero-eyebrow">
+    <span>✦</span> DocXpress Design System <span>✦</span>
+  </div>
+
+  <h1 class="hero-h1">
+    Every Screen.<br/>
+    <span class="g">Pixel Perfect.</span>
+  </h1>
+
+  <p class="hero-p">
+    Complete UI/UX showcase for DocXpress — every screen, every state, across dark &amp; light modes with 6 curated colour themes.
+  </p>
+
+  <div class="hero-tags">
+    <span class="tag tag-b">📱 22 Screens</span>
+    <span class="tag tag-v">🎨 6 Palettes</span>
+    <span class="tag tag-gold">👑 Pro Paywall</span>
+    <span class="tag tag-g">🌙 Dark + ☀️ Light</span>
+    <span class="tag tag-r">📷 Document Scanner</span>
+    <span class="tag tag-o">🛠 9 PDF Tools</span>
+  </div>
+
+  <div class="hero-stats" role="list">
+    <div class="hero-stat" role="listitem">
+      <div class="hero-stat-val">22+</div>
+      <div class="hero-stat-lbl">Screens</div>
+    </div>
+    <div class="hero-stat" role="listitem">
+      <div class="hero-stat-val">6</div>
+      <div class="hero-stat-lbl">Themes</div>
+    </div>
+    <div class="hero-stat" role="listitem">
+      <div class="hero-stat-val">4</div>
+      <div class="hero-stat-lbl">IAP Plans</div>
+    </div>
+    <div class="hero-stat" role="listitem">
+      <div class="hero-stat-val">9</div>
+      <div class="hero-stat-lbl">Tools</div>
+    </div>
+  </div>
+</section>
+
+<!-- Palette Strip -->
+<div class="palette-strip" role="toolbar" aria-label="Colour palette switcher">
+  <span class="palette-strip-label">Accent colour →</span>
+  <button class="pal-btn active" id="pal-indigo" style="background:#2438B8;" title="Indigo" onclick="setPalette('indigo')" aria-pressed="true"></button>
+  <button class="pal-btn" id="pal-pine"   style="background:#2E7D5B;" title="Pine"   onclick="setPalette('pine')"   aria-pressed="false"></button>
+  <button class="pal-btn" id="pal-clay"   style="background:#B3372C;" title="Clay"   onclick="setPalette('clay')"   aria-pressed="false"></button>
+  <button class="pal-btn" id="pal-violet" style="background:#6B5BB5;" title="Violet" onclick="setPalette('violet')" aria-pressed="false"></button>
+  <button class="pal-btn" id="pal-ochre"  style="background:#B5702A;" title="Ochre"  onclick="setPalette('ochre')"  aria-pressed="false"></button>
+  <button class="pal-btn" id="pal-slate"  style="background:#4A5560;" title="Slate"  onclick="setPalette('slate')"  aria-pressed="false"></button>
+  <span style="font-size:10px;color:var(--d-ink3);margin-left:8px;">← Click to switch all screens instantly</span>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+  01 · AUTH & ONBOARDING
+════════════════════════════════════════════════════════════ -->
+<section id="s-auth" class="section-wrap">
+  <div class="section-head">
+    <span class="section-num">01</span>
+    <div class="section-titles">
+      <div class="eyebrow">Auth & Onboarding</div>
+      <h2>Splash · Onboarding · Login · Register</h2>
+    </div>
+    <span class="section-count">6 screens</span>
+  </div>
+
+  <div class="screens">
+
+    <!-- SPLASH -->
+    <div class="phone-wrap">
+      <span class="phone-label">Splash</span>
+      <div class="phone" id="phone-splash">
+        <div class="phone-inner">
+          <div class="splash">
+            <div class="splash-logo" id="splash-logo">📄</div>
+            <div class="splash-name">DocXpress</div>
+            <div class="splash-tag">Your offline document toolkit</div>
+            <div class="splash-dots">
+              <div class="s-dot"></div>
+              <div class="s-dot"></div>
+              <div class="s-dot"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <span class="phone-sub">Boot screen · Animated loader</span>
+    </div>
+
+    <!-- ONBOARDING 1 -->
+    <div class="phone-wrap">
+      <span class="phone-label">Onboarding · 1 / 3</span>
+      <div class="phone">
+        <div class="phone-inner">
+          <div class="sb" style="background:var(--d-canvas);">
+            <span class="sb-time">9:41</span>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <div class="ab-logo">📄</div>
+              <span style="font-size:12px;font-weight:800;color:var(--d-ink);">DocXpress</span>
+            </div>
+            <span style="font-size:10px;color:var(--accent-light);font-weight:700;">Skip</span>
+          </div>
+          <div class="onb-top" style="flex:1;">
+            <div class="onb-illo">📄✨</div>
+            <div class="onb-ttl">Scan & Digitise</div>
+            <div class="onb-body">Point your camera at any document — receipts, contracts, whiteboards — and get a perfect PDF in seconds.</div>
+            <div class="onb-dots">
+              <div class="onb-dot on"></div>
+              <div class="onb-dot"></div>
+              <div class="onb-dot"></div>
+            </div>
+          </div>
+          <div class="onb-bottom">
+            <div class="btn-p" style="background:var(--d-ink);color:var(--d-canvas);">Continue →</div>
+            <div style="text-align:center;font-size:9.5px;color:var(--d-ink3);">Feature 1 of 3</div>
+          </div>
+        </div>
+      </div>
+      <span class="phone-sub">Feature walkthrough · Step indicator</span>
+    </div>
+
+    <!-- ONBOARDING 2 -->
+    <div class="phone-wrap">
+      <span class="phone-label">Onboarding · 2 / 3</span>
+      <div class="phone">
+        <div class="phone-inner">
+          <div class="sb" style="background:var(--d-canvas);">
+            <span class="sb-time">9:41</span>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <div class="ab-logo">📄</div>
+              <span style="font-size:12px;font-weight:800;color:var(--d-ink);">DocXpress</span>
+            </div>
+            <span style="font-size:10px;color:var(--accent-light);font-weight:700;">Skip</span>
+          </div>
+          <div class="onb-top" style="flex:1;">
+            <div class="onb-illo">🔄🗜️</div>
+            <div class="onb-ttl">Convert & Compress</div>
+            <div class="onb-body">Merge, split, compress, and convert PDFs — all completely offline. Your documents never leave your device.</div>
+            <div class="onb-dots">
+              <div class="onb-dot"></div>
+              <div class="onb-dot on"></div>
+              <div class="onb-dot"></div>
+            </div>
+          </div>
+          <div class="onb-bottom">
+            <div class="btn-p" style="background:var(--d-ink);color:var(--d-canvas);">Continue →</div>
+            <div style="text-align:center;font-size:9.5px;color:var(--d-ink3);">Feature 2 of 3</div>
+          </div>
+        </div>
+      </div>
+      <span class="phone-sub">PDF toolkit highlight</span>
+    </div>
+
+    <!-- ONBOARDING NAME -->
+    <div class="phone-wrap">
+      <span class="phone-label">Onboarding · Name</span>
+      <div class="phone">
+        <div class="phone-inner">
+          <div class="sb" style="background:var(--d-canvas);">
+            <span class="sb-time">9:41</span>
+          </div>
+          <div class="onb-top" style="flex:1;justify-content:center;gap:14px;">
+            <div class="onb-illo" style="height:100px;font-size:40px;">👋</div>
+            <div class="onb-ttl">What's your name?</div>
+            <div class="onb-body">We'll personalise your greeting every time you open DocXpress.</div>
+            <div>
+              <div class="inp-lbl" style="margin-bottom:4px;">Your first name</div>
+              <div class="inp"><span>🖊️</span><span>Ranesh…</span></div>
+            </div>
+          </div>
+          <div class="onb-bottom">
+            <div class="btn-p" style="background:var(--d-ink);color:var(--d-canvas);">🚀 Get Started</div>
+          </div>
+        </div>
+      </div>
+      <span class="phone-sub">Name capture · Personalisation</span>
+    </div>
+
+    <!-- LOGIN -->
+    <div class="phone-wrap">
+      <span class="phone-label">Login</span>
+      <div class="phone">
+        <div class="phone-inner">
+          <div class="sb" style="background:var(--d-canvas);"><span class="sb-time">9:41</span><div class="sb-icons"><span class="sb-icon">📶</span><div class="sb-bat"><div class="sb-bat-fill"></div></div></div></div>
+          <div class="auth-body">
+            <div class="auth-logo-row">
+              <div class="ab-logo">📄</div>
+              <div>
+                <div class="auth-title">Welcome back</div>
+                <div class="auth-sub">Sign in to DocXpress</div>
+              </div>
+            </div>
+            <div style="margin-top:6px;">
+              <div class="inp-lbl" style="margin-bottom:3px;">Email</div>
+              <div class="inp"><span>✉️</span><span>ranesh@email.com</span></div>
+            </div>
+            <div>
+              <div class="inp-lbl" style="margin-bottom:3px;">Password</div>
+              <div class="inp"><span>🔒</span><span>••••••••</span></div>
+            </div>
+            <div style="text-align:right;font-size:9px;color:var(--accent-light);font-weight:700;">Forgot password?</div>
+            <div class="btn-p">Sign In</div>
+            <div class="divd">or continue with</div>
+            <div class="social-btn"><span>🇬</span> Google</div>
+            <div class="social-btn"><span>🍎</span> Apple</div>
+            <div class="auth-switch">No account? <span class="auth-link">Sign Up</span></div>
+          </div>
+        </div>
+      </div>
+      <span class="phone-sub">Email · Google · Apple OAuth</span>
+    </div>
+
+    <!-- REGISTER -->
+    <div class="phone-wrap">
+      <span class="phone-label">Register</span>
+      <div class="phone">
+        <div class="phone-inner">
+          <div class="sb" style="background:var(--d-canvas);"><span class="sb-time">9:41</span></div>
+          <div class="auth-body">
+            <div class="auth-logo-row">
+              <div class="ab-logo">📄</div>
+              <div>
+                <div class="auth-title">Create account</div>
+                <div class="auth-sub">Join DocXpress — it's free</div>
+              </div>
+            </div>
+            <div style="margin-top:6px;">
+              <div class="inp-lbl" style="margin-bottom:3px;">Full Name</div>
+              <div class="inp"><span>👤</span><span>Your name</span></div>
+            </div>
+            <div>
+              <div class="inp-lbl" style="margin-bottom:3px;">Email</div>
+              <div class="inp"><span>✉️</span><span>you@email.com</span></div>
+            </div>
+            <div>
+              <div class="inp-lbl" style="margin-bottom:3px;">Password</div>
+              <div class="inp"><span>🔒</span><span>Min. 8 characters</span></div>
+            </div>
+            <div class="btn-p" style="margin-top:4px;">Create Account</div>
+            <div class="divd">or</div>
+            <div class="social-btn"><span>🇬</span> Sign up with Google</div>
+            <div class="auth-switch">Have an account? <span class="auth-link">Sign In</span></div>
+          </div>
+        </div>
+      </div>
+      <span class="phone-sub">Full sign-up flow · Social auth</span>
+    </div>
+
+  </div>
+</section>
+<div class="divider"></div>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+  02 · HOME
+════════════════════════════════════════════════════════════ -->
+<section id="s-home" class="section-wrap">
+  <div class="section-head">
+    <span class="section-num">02</span>
+    <div class="section-titles">
+      <div class="eyebrow">Home Dashboard</div>
+      <h2>Greeting · Metrics · Tools Grid · Recent Files</h2>
+    </div>
+    <span class="section-count">2 screens</span>
+  </div>
+
+  <div class="screens">
+
+    <!-- HOME MAIN -->
+    <div class="phone-wrap">
+      <span class="phone-label">Home · Dashboard</span>
+      <div class="phone">
+        <div class="phone-inner">
+          <div class="sb"><span class="sb-time">9:41</span><div class="sb-icons"><span class="sb-icon">📶</span><div class="sb-bat"><div class="sb-bat-fill"></div></div></div></div>
+          <div class="ab">
+            <div class="ab-logo">📄</div>
+            <div class="ab-titles">
+              <div style="display:flex;align-items:center;gap:5px;">
+                <span class="ab-title">DocXpress</span>
+                <span class="ab-badge-offline">OFFLINE</span>
+              </div>
+              <div class="ab-sub">Your document toolkit</div>
+            </div>
+            <span style="font-size:13px;margin-right:2px;">🌙</span>
+            <span class="ab-badge-pro">👑 PRO</span>
+            <div class="ab-avatar" style="margin-left:4px;">R</div>
+          </div>
+          <div class="sb-body gap8" style="padding-top:10px;padding-bottom:8px;overflow-y:auto;">
+            <div class="greeting">
+              <div class="g-time">☀️ Good morning</div>
+              <div class="g-name">Ranesh</div>
+            </div>
+            <div class="metrics">
+              <div class="m-card pdf">
+                <div class="m-ico">💾</div>
+                <div class="m-val" style="color:var(--pdf);">24.8 MB</div>
+                <div class="m-lbl">Storage</div>
+              </div>
+              <div class="m-card doc">
+                <div class="m-ico">📁</div>
+                <div class="m-val" style="color:var(--doc);">14 items</div>
+                <div class="m-lbl">Files</div>
+              </div>
+              <div class="m-card xls">
+                <div class="m-ico">📝</div>
+                <div class="m-val" style="color:var(--xls);">3 saved</div>
+                <div class="m-lbl">Notes</div>
+              </div>
+            </div>
+            <div class="search-row">
+              <div class="search-field"><span class="search-field-icon">🔍</span><span>Search files, notes…</span></div>
+              <div class="scan-fab">📷</div>
+            </div>
+            <div class="chips-row">
+              <span class="chip on">📂 All</span>
+              <span class="chip">📕 PDF</span>
+              <span class="chip">📘 Word</span>
+              <span class="chip">📗 Excel</span>
+            </div>
+
+            <div class="list-hd"><span class="list-hd-t">🛠 Tools</span><span class="list-hd-a">All tools →</span></div>
+            <div class="tool-group">
+              <div class="tool-row-inner">
+                <div class="tool-cell">
+                  <div class="type-mark" style="background:rgba(209,87,75,.15)">📷</div>
+                  <div><div class="tc-n">Scan Doc</div><div class="tc-s">Camera to PDF</div></div>
+                </div>
+                <div class="tool-cell">
+                  <div class="type-mark" style="background:rgba(72,168,126,.15)">📝</div>
+                  <div><div class="tc-n">Note</div><div class="tc-s">Quick note</div></div>
+                </div>
+              </div>
+              <div class="tool-row-inner">
+                <div class="tool-cell">
+                  <div class="type-mark" style="background:rgba(209,87,75,.15)">🖼️</div>
+                  <div><div class="tc-n">Img → PDF</div><div class="tc-s">Batch convert</div></div>
+                </div>
+                <div class="tool-cell">
+                  <div class="type-mark" style="background:rgba(91,134,216,.15)">🗜️</div>
+                  <div><div class="tc-n">Compress</div><div class="tc-s">Shrink PDF</div></div>
+                </div>
+              </div>
+              <div class="tool-row-inner" style="border-bottom:none;">
+                <div class="tool-cell">
+                  <div class="type-mark" style="background:rgba(145,135,218,.15)">🔀</div>
+                  <div><div class="tc-n">Merge PDF</div><div class="tc-s">Combine files</div></div>
+                </div>
+                <div class="tool-cell">
+                  <div class="type-mark" style="background:rgba(216,149,81,.15)">✂️</div>
+                  <div><div class="tc-n">Split PDF</div><div class="tc-s">Extract pages</div></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="list-hd"><span class="list-hd-t">🕐 Recent</span><span class="list-hd-a">See all →</span></div>
+            <div style="padding:0 14px;display:flex;flex-direction:column;gap:5px;padding-bottom:12px;">
+              <div class="fi">
+                <div class="fi-icon" style="background:rgba(209,87,75,.15)">📕</div>
+                <div><div class="fi-n">Invoice_Oct_2025.pdf</div><div class="fi-m">1.2 MB · 2 hours ago</div></div>
+                <span class="fi-ext" style="background:var(--pdf);">PDF</span>
+              </div>
+              <div class="fi">
+                <div class="fi-icon" style="background:rgba(91,134,216,.15)">📘</div>
+                <div><div class="fi-n">Report_Q3.docx</div><div class="fi-m">84 KB · Yesterday</div></div>
+                <span class="fi-ext" style="background:var(--doc);">DOCX</span>
+              </div>
+            </div>
+          </div>
+          <div class="bnav">
+            <div class="bni on"><div class="bni-ico">🏠</div><div class="bni-lbl">Home</div></div>
+            <div class="bni"><div class="bni-ico">📝</div><div class="bni-lbl">Notes</div></div>
+            <div class="bni"><div class="bni-ico">📁</div><div class="bni-lbl">Files</div></div>
+            <div class="bni"><div class="bni-ico">✨</div><div class="bni-lbl">Tools</div></div>
+            <div class="bni"><div class="bni-ico">💼</div><div class="bni-lbl">History</div></div>
+            <div class="bni"><div class="bni-ico">⚙️</div><div class="bni-lbl">Settings</div></div>
+          </div>
+        </div>
+      </div>
+      <span class="phone-sub">Full dashboard · Metrics · Tools grid</span>
+    </div>
+
+    <!-- HOME PDF FILTER -->
+    <div class="phone-wrap">
+      <span class="phone-label">Home · PDF Filtered</span>
+      <div class="phone">
+        <div class="phone-inner">
+          <div class="sb"><span class="sb-time">9:41</span></div>
+          <div class="ab">
+            <div class="ab-logo">📄</div>
+            <div class="ab-titles"><div class="ab-title">DocXpress</div><div class="ab-sub">5 PDFs</div></div>
+            <span class="ab-badge-pro">👑 PRO</span>
+            <div class="ab-avatar" style="margin-left:4px;">R</div>
+          </div>
+          <div class="sb-body" style="padding:10px 0;display:flex;flex-direction:column;gap:7px;overflow-y:auto;padding-bottom:8px;">
+            <div class="search-row">
+              <div class="search-field"><span class="search-field-icon">🔍</span><span>Search files…</span></div>
+              <div class="scan-fab">📷</div>
+            </div>
+            <div class="chips-row">
+              <span class="chip">📂 All</span>
+              <span class="chip on">📕 PDF</span>
+              <span class="chip">📘 Word</span>
+              <span class="chip">📗 Excel</span>
+            </div>
+            <div style="padding:0 14px;display:flex;flex-direction:column;gap:5px;">
+              <div class="fi"><div class="fi-icon" style="background:rgba(209,87,75,.15)">📕</div><div><div class="fi-n">Invoice_Oct_2025.pdf</div><div class="fi-m">1.2 MB · Today</div></div><span class="fi-ext" style="background:var(--pdf);">PDF</span></div>
+              <div class="fi"><div class="fi-icon" style="background:rgba(209,87,75,.15)">📕</div><div><div class="fi-n">Contract_NDA.pdf</div><div class="fi-m">458 KB · Yesterday</div></div><span class="fi-ext" style="background:var(--pdf);">PDF</span></div>
+              <div class="fi"><div class="fi-icon" style="background:rgba(209,87,75,.15)">📕</div><div><div class="fi-n">Scan_20250917.pdf</div><div class="fi-m">2.1 MB · Sep 17</div></div><span class="fi-ext" style="background:var(--pdf);">PDF</span></div>
+              <div class="fi"><div class="fi-icon" style="background:rgba(209,87,75,.15)">📕</div><div><div class="fi-n">Report_Final.pdf</div><div class="fi-m">890 KB · Sep 12</div></div><span class="fi-ext" style="background:var(--pdf);">PDF</span></div>
+              <div class="fi"><div class="fi-icon" style="background:rgba(209,87,75,.15)">📕</div><div><div class="fi-n">NDA_Signed.pdf</div><div class="fi-m">320 KB · Sep 5</div></div><span class="fi-ext" style="background:var(--pdf);">PDF</span></div>
+            </div>
+          </div>
+          <div class="bnav">
+            <div class="bni on"><div class="bni-ico">🏠</div><div class="bni-lbl">Home</div></div>
+            <div class="bni"><div class="bni-ico">📝</div><div class="bni-lbl">Notes</div></div>
+            <div class="bni"><div class="bni-ico">📁</div><div class="bni-lbl">Files</div></div>
+            <div class="bni"><div class="bni-ico">✨</div><div class="bni-lbl">Tools</div></div>
+            <div class="bni"><div class="bni-ico">💼</div><div class="bni-lbl">History</div></div>
+            <div class="bni"><div class="bni-ico">⚙️</div><div class="bni-lbl">Settings</div></div>
+          </div>
+        </div>
+      </div>
+      <span class="phone-sub">PDF filter active · 5 results</span>
+    </div>
+
+  </div>
+</section>
+<div class="divider"></div>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+  03 · FILES
+════════════════════════════════════════════════════════════ -->
+<section id="s-files" class="section-wrap">
+  <div class="section-head">
+    <span class="section-num">03</span>
+    <div class="section-titles">
+      <div class="eyebrow">Files Browser</div>
+      <h2>List View · Grid View · File Details</h2>
+    </div>
+    <span class="section-count">2 screens</span>
+  </div>
+  <div class="screens">
+
+    <!-- FILES LIST -->
+    <div class="phone-wrap">
+      <span class="phone-label">Files · List</span>
+      <div class="phone">
+        <div class="phone-inner">
+          <div class="sb"><span class="sb-time">9:41</span></div>
+          <div class="ab">
+            <span class="ab-back">←</span>
+            <div class="ab-titles"><div class="ab-title">My Files</div><div class="ab-sub">14 items · 24.8 MB</div></div>
+            <span style="font-size:10px;color:var(--accent-light);font-weight:700;">⊞</span>
+          </div>
+          <div class="sb-body" style="padding:10px 0;display:flex;flex-direction:column;gap:7px;overflow-y:auto;padding-bottom:8px;">
+            <div class="search-row"><div class="search-field"><span class="search-field-icon">🔍</span><span>Search files…</span></div></div>
+            <div class="chips-row">
+              <span class="chip on">All</span><span class="chip">PDF</span><span class="chip">Word</span><span class="chip">Excel</span><span class="chip">Slides</span>
+            </div>
+            <div style="padding:0 14px;display:flex;flex-direction:column;gap:5px;">
+              <div class="fi"><div class="fi-icon" style="background:rgba(209,87,75,.15)">📕</div><div style="flex:1;"><div class="fi-n">Invoice_Oct_2025.pdf</div><div class="fi-m">1.2 MB</div></div><span style="font-size:15px;color:var(--d-line2);">⋯</span></div>
+              <div class="fi"><div class="fi-icon" style="background:rgba(91,134,216,.15)">📘</div><div style="flex:1;"><div class="fi-n">Report_Q3.docx</div><div class="fi-m">84 KB</div></div><span style="font-size:15px;color:var(--d-line2);">⋯</span></div>
+              <div class="fi"><div class="fi-icon" style="background:rgba(72,168,126,.15)">📗</div><div style="flex:1;"><div class="fi-n">Budget_2025.xlsx</div><div class="fi-m">128 KB</div></div><span style="font-size:15px;color:var(--d-line2);">⋯</span></div>
+              <div class="fi"><div class="fi-icon" style="background:rgba(216,149,81,.15)">📙</div><div style="flex:1;"><div class="fi-n">Pitch_Deck.pptx</div><div class="fi-m">3.4 MB</div></div><span style="font-size:15px;color:var(--d-line2);">⋯</span></div>
+              <div class="fi"><div class="fi-icon" style="background:rgba(145,135,218,.15)">🖼️</div><div style="flex:1;"><div class="fi-n">Photo_scan.jpg</div><div class="fi-m">920 KB</div></div><span style="font-size:15px;color:var(--d-line2);">⋯</span></div>
+            </div>
+          </div>
+          <div class="bnav">
+            <div class="bni"><div class="bni-ico">🏠</div><div class="bni-lbl">Home</div></div>
+            <div class="bni"><div class="bni-ico">📝</div><div class="bni-lbl">Notes</div></div>
+            <div class="bni on"><div class="bni-ico">📁</div><div class="bni-lbl">Files</div></div>
+            <div class="bni"><div class="bni-ico">✨</div><div class="bni-lbl">Tools</div></div>
+            <div class="bni"><div class="bni-ico">💼</div><div class="bni-lbl">History</div></div>
+            <div class="bni"><div class="bni-ico">⚙️</div><div class="bni-lbl">Settings</div></div>
+          </div>
+        </div>
+      </div>
+      <span class="phone-sub">Full file browser with context menu</span>
+    </div>
+
+    <!-- FILES GRID -->
+    <div class="phone-wrap">
+      <span class="phone-label">Files · Grid View</span>
+      <div class="phone">
+        <div class="phone-inner">
+          <div class="sb"><span class="sb-time">9:41</span></div>
+          <div class="ab">
+            <span class="ab-back">←</span>
+            <div class="ab-titles"><div class="ab-title">My Files</div></div>
+            <span style="font-size:10px;color:var(--accent-light);font-weight:700;">≡ List</span>
+          </div>
+          <div class="sb-body" style="padding:10px 0;overflow-y:auto;padding-bottom:8px;">
+            <div class="search-row" style="margin-bottom:8px;"><div class="search-field"><span class="search-field-icon">🔍</span><span>Search…</span></div></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:0 14px;">
+              <div style="background:var(--d-surface);border:1px solid var(--d-line);border-radius:var(--r-md);padding:10px;display:flex;flex-direction:column;gap:5px;">
+                <div style="font-size:24px;">📕</div>
+                <div style="font-size:9px;font-weight:700;color:var(--d-ink);line-height:1.3;">Invoice_Oct.pdf</div>
+                <div style="font-size:7.5px;color:var(--d-ink3);">1.2 MB</div>
+              </div>
+              <div style="background:var(--d-surface);border:1px solid var(--d-line);border-radius:var(--r-md);padding:10px;display:flex;flex-direction:column;gap:5px;">
+                <div style="font-size:24px;">📘</div>
+                <div style="font-size:9px;font-weight:700;color:var(--d-ink);line-height:1.3;">Report_Q3.docx</div>
+                <div style="font-size:7.5px;color:var(--d-ink3);">84 KB</div>
+              </div>
+              <div style="background:var(--d-surface);border:1px solid var(--d-line);border-radius:var(--r-md);padding:10px;display:flex;flex-direction:column;gap:5px;">
+                <div style="font-size:24px;">📗</div>
+                <div style="font-size:9px;font-weight:700;color:var(--d-ink);line-height:1.3;">Budget_2025.xlsx</div>
+                <div style="font-size:7.5px;color:var(--d-ink3);">128 KB</div>
+              </div>
+              <div style="background:var(--d-surface);border:1px solid var(--d-line);border-radius:var(--r-md);padding:10px;display:flex;flex-direction:column;gap:5px;">
+                <div style="font-size:24px;">📙</div>
+                <div style="font-size:9px;font-weight:700;color:var(--d-ink);line-height:1.3;">Pitch_Deck.pptx</div>
+                <div style="font-size:7.5px;color:var(--d-ink3);">3.4 MB</div>
+              </div>
+              <div style="background:var(--d-surface);border:1px solid var(--d-line);border-radius:var(--r-md);padding:10px;display:flex;flex-direction:column;gap:5px;">
+                <div style="font-size:24px;">🖼️</div>
+                <div style="font-size:9px;font-weight:700;color:var(--d-ink);line-height:1.3;">Photo_scan.jpg</div>
+                <div style="font-size:7.5px;color:var(--d-ink3);">920 KB</div>
+              </div>
+              <div style="background:var(--d-surface);border:1px solid var(--d-line);border-radius:var(--r-md);padding:10px;display:flex;flex-direction:column;gap:5px;">
+                <div style="font-size:24px;">📕</div>
+                <div style="font-size:9px;font-weight:700;color:var(--d-ink);line-height:1.3;">NDA_Signed.pdf</div>
+                <div style="font-size:7.5px;color:var(--d-ink3);">460 KB</div>
+              </div>
+            </div>
+          </div>
+          <div class="bnav">
+            <div class="bni"><div class="bni-ico">🏠</div><div class="bni-lbl">Home</div></div>
+            <div class="bni"><div class="bni-ico">📝</div><div class="bni-lbl">Notes</div></div>
+            <div class="bni on"><div class="bni-ico">📁</div><div class="bni-lbl">Files</div></div>
+            <div class="bni"><div class="bni-ico">✨</div><div class="bni-lbl">Tools</div></div>
+            <div class="bni"><div class="bni-ico">💼</div><div class="bni-lbl">History</div></div>
+            <div class="bni"><div class="bni-ico">⚙️</div><div class="bni-lbl">Settings</div></div>
+          </div>
+        </div>
+      </div>
+      <span class="phone-sub">2-column grid toggle view</span>
+    </div>
+
+  </div>
+</section>
+<div class="divider"></div>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+  04 · SCAN
+════════════════════════════════════════════════════════════ -->
+<section id="s-scan" class="section-wrap">
+  <div class="section-head">
+    <span class="section-num">04</span>
+    <div class="section-titles">
+      <div class="eyebrow">Document Scanner</div>
+      <h2>Camera Viewfinder · Review & Enhance · Save</h2>
+    </div>
+    <span class="section-count">2 screens</span>
+  </div>
+  <div class="screens">
+
+    <!-- SCAN CAMERA -->
+    <div class="phone-wrap">
+      <span class="phone-label">Scan · Camera</span>
+      <div class="phone">
+        <div class="phone-inner" style="padding-top:0;">
+          <div class="sb" style="background:#000;position:absolute;top:44px;left:0;right:0;z-index:5;">
+            <span class="sb-time" style="color:#fff;">9:41</span>
+          </div>
+          <div style="position:absolute;top:56px;left:0;right:0;z-index:5;display:flex;align-items:center;padding:8px 14px;gap:8px;background:rgba(0,0,0,.5);backdrop-filter:blur(8px);">
+            <span style="font-size:17px;color:#fff;">✕</span>
+            <span style="flex:1;text-align:center;font-size:12px;font-weight:700;color:#fff;">Scan Document</span>
+            <span style="font-size:10px;color:var(--accent-light);font-weight:700;">Auto</span>
+          </div>
+          <div class="scan-vf" style="flex:1;margin-top:44px;">
+            <div class="scan-vf-bg"></div>
+            <div class="scan-corner sc-tl"></div>
+            <div class="scan-corner sc-tr"></div>
+            <div class="scan-corner sc-bl"></div>
+            <div class="scan-corner sc-br"></div>
+            <div class="scan-doc-guide"></div>
+            <div class="scan-line-anim"></div>
+            <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:.08;">
+              <div style="width:160px;height:110px;border:1px solid var(--accent-light);border-radius:3px;"></div>
+            </div>
+          </div>
+          <div class="scan-bar">
+            <div style="display:flex;flex-direction:column;gap:3px;">
+              <div style="font-size:9px;font-weight:700;color:rgba(255,255,255,.8);">📄 Detecting edges…</div>
+              <div style="font-size:7.5px;color:rgba(255,255,255,.4);">Keep device steady</div>
+            </div>
+            <div class="scan-caps">⊙</div>
+            <div style="display:flex;gap:10px;">
+              <span style="font-size:18px;">⚡</span>
+              <span style="font-size:18px;opacity:.5;">🖼</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <span class="phone-sub">Live camera · Animated scan line</span>
+    </div>
+
+    <!-- SCAN REVIEW -->
+    <div class="phone-wrap">
+      <span class="phone-label">Scan · Review & Save</span>
+      <div class="phone">
+        <div class="phone-inner">
+          <div class="sb"><span class="sb-time">9:41</span></div>
+          <div class="ab">
+            <span class="ab-back">←</span>
+            <div class="ab-titles"><div class="ab-title">Review Scan</div></div>
+            <span style="font-size:10px;color:var(--accent-light);font-weight:700;">Retake</span>
+          </div>
+          <div class="sb-body" style="padding:10px 14px;display:flex;flex-direction:column;gap:8px;overflow-y:auto;padding-bottom:12px;">
+            <div style="background:var(--d-s2);border:1px solid var(--d-line);border-radius:var(--r-md);height:160px;display:flex;align-items:center;justify-content:center;font-size:64px;position:relative;overflow:hidden;">
+              📄
+              <div style="position:absolute;top:8px;right:8px;background:var(--d-surface);border:1px solid var(--d-line);border-radius:6px;padding:3px 7px;font-size:8px;color:var(--d-ink2);font-weight:600;">A4</div>
+            </div>
+            <div style="background:var(--d-surface);border:1px solid var(--d-line);border-radius:var(--r-md);padding:10px;display:flex;flex-direction:column;gap:7px;">
+              <div style="font-size:10px;font-weight:700;color:var(--d-ink);">Enhance</div>
+              <div class="qtoggle" style="padding:0;">
+                <div class="qt on">Auto</div>
+                <div class="qt">B&W</div>
+                <div class="qt">Color</div>
+                <div class="qt">Photo</div>
+              </div>
+              <div style="font-size:9px;color:var(--d-ink3);">Output format</div>
+              <div class="qtoggle" style="padding:0;">
+                <div class="qt on">PDF</div>
+                <div class="qt">JPEG</div>
+                <div class="qt">PNG</div>
+              </div>
+            </div>
+            <div>
+              <div class="inp-lbl" style="margin-bottom:3px;">File name</div>
+              <div class="inp">📄 Scan_20250924…</div>
+            </div>
+            <div class="btn-p">💾 Save Document</div>
+          </div>
+        </div>
+      </div>
+      <span class="phone-sub">Enhance · Format select · Save</span>
+    </div>
+
+  </div>
+</section>
+<div class="divider"></div>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+  05 · TOOLS HUB
+════════════════════════════════════════════════════════════ -->
+<section id="s-tools" class="section-wrap">
+  <div class="section-head">
+    <span class="section-num">05</span>
+    <div class="section-titles">
+      <div class="eyebrow">Tools Hub</div>
+      <h2>Convert Hub · Compress Hub · All Categories</h2>
+    </div>
+    <span class="section-count">2 screens</span>
+  </div>
+  <div class="screens">
+
+    <!-- CONVERT HUB -->
+    <div class="phone-wrap">
+      <span class="phone-label">Convert Hub</span>
+      <div class="phone">
+        <div class="phone-inner">
+          <div class="sb"><span class="sb-time">9:41</span></div>
+          <div class="ab"><span class="ab-back">←</span><div class="ab-titles"><div class="ab-title">Convert & Edit</div></div></div>
+          <div class="sb-body" style="padding:10px 0;display:flex;flex-direction:column;gap:8px;overflow-y:auto;padding-bottom:12px;">
+            <div style="padding:0 14px;font-size:9.5px;font-weight:700;color:var(--accent-light);">📄 PDF Tools</div>
+            <div class="hub-grid">
+              <div class="hub-card"><div class="hub-ico" style="background:rgba(209,87,75,.15)">🔀</div><div class="hub-n">Merge PDF</div><div class="hub-s">Combine multiple PDFs</div></div>
+              <div class="hub-card"><div class="hub-ico" style="background:rgba(216,149,81,.15)">✂️</div><div class="hub-n">Split PDF</div><div class="hub-s">Extract pages or ranges</div></div>
+              <div class="hub-card"><div class="hub-ico" style="background:rgba(91,134,216,.15)">↕️</div><div class="hub-n">Reorder</div><div class="hub-s">Drag & drop pages</div></div>
+              <div class="hub-card"><div class="hub-ico" style="background:rgba(72,168,126,.15)">✏️</div><div class="hub-n">Sign & Edit</div><div class="hub-s">Annotate & sign</div></div>
+              <div class="hub-card"><div class="hub-ico" style="background:rgba(36,56,184,.15)">🗜️</div><div class="hub-n">Compress</div><div class="hub-s">Shrink file size</div></div>
+              <div class="hub-card"><div class="hub-ico" style="background:rgba(181,112,42,.15)">🔑</div><div class="hub-n">Password</div><div class="hub-s">Lock & protect PDF</div></div>
+            </div>
+            <div style="padding:0 14px;font-size:9.5px;font-weight:700;color:var(--accent-light);">🖼️ Image Tools</div>
+            <div class="hub-grid">
+              <div class="hub-card"><div class="hub-ico" style="background:rgba(145,135,218,.15)">🔄</div><div class="hub-n">Img → PDF</div><div class="hub-s">Batch convert</div></div>
+              <div class="hub-card"><div class="hub-ico" style="background:rgba(91,134,216,.15)">🎨</div><div class="hub-n">Transform</div><div class="hub-s">Rotate, crop, flip</div></div>
+              <div class="hub-card"><div class="hub-ico" style="background:rgba(72,168,126,.15)">📐</div><div class="hub-n">Format</div><div class="hub-s">Convert formats</div></div>
+            </div>
+          </div>
+          <div class="bnav">
+            <div class="bni"><div class="bni-ico">🏠</div><div class="bni-lbl">Home</div></div>
+            <div class="bni"><div class="bni-ico">📝</div><div class="bni-lbl">Notes</div></div>
+            <div class="bni"><div class="bni-ico">📁</div><div class="bni-lbl">Files</div></div>
+            <div class="bni on"><div class="bni-ico">✨</div><div class="bni-lbl">Tools</div></div>
+            <div class="bni"><div class="bni-ico">💼</div><div class="bni-lbl">History</div></div>
+            <div class="bni"><div class="bni-ico">⚙️</div><div class="bni-lbl">Settings</div></div>
+          </div>
+        </div>
+      </div>
+      <span class="phone-sub">All tools by category</span>
+    </div>
+
+    <!-- COMPRESS HUB -->
+    <div class="phone-wrap">
+      <span class="phone-label">Compress Hub</span>
+      <div class="phone">
+        <div class="phone-inner">
+          <div class="sb"><span class="sb-time">9:41</span></div>
+          <div class="ab"><span class="ab-back">←</span><div class="ab-titles"><div class="ab-title">Compress Files</div></div></div>
+          <div class="sb-body" style="padding:10px 0;display:flex;flex-direction:column;gap:8px;overflow-y:auto;padding-bottom:12px;">
+            <div class="hub-grid" style="grid-template-columns:1fr 1fr;">
+              <div class="hub-card" style="border-color:rgba(209,87,75,.3)">
+                <div class="hub-ico" style="background:rgba(209,87,75,.15)">📕</div>
+                <div class="hub-n">PDF</div>
+                <div class="hub-s">Shrink up to 90%</div>
+              </div>
+              <div class="hub-card" style="border-color:rgba(145,135,218,.3)">
+                <div class="hub-ico" style="background:rgba(145,135,218,.15)">🖼️</div>
+                <div class="hub-n">Image</div>
+                <div class="hub-s">JPEG, PNG, WebP</div>
+              </div>
+              <div class="hub-card" style="border-color:rgba(72,168,126,.3)">
+                <div class="hub-ico" style="background:rgba(72,168,126,.15)">🎬</div>
+                <div class="hub-n">Video</div>
+                <div class="hub-s">MP4, MOV files</div>
+              </div>
+            </div>
+            <div style="margin:0 14px;background:var(--d-surface);border:1px solid var(--d-line);border-radius:var(--r-md);padding:12px;display:flex;flex-direction:column;gap:7px;">
+              <div style="font-size:11px;font-weight:700;color:var(--d-ink);">📊 Your Stats</div>
+              <div style="display:flex;justify-content:space-between;"><span style="font-size:9px;color:var(--d-ink3);">Files compressed</span><span style="font-size:9px;font-weight:700;color:var(--xls);">47</span></div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:2px;"><span style="font-size:9px;color:var(--d-ink3);">Total saved</span><span style="font-size:9px;font-weight:700;color:var(--xls);">184.2 MB</span></div>
+              <div class="pbar"><div class="pbar-fill" style="width:73%;background:linear-gradient(90deg,var(--xls),var(--accent-light));"></div></div>
+              <div style="font-size:7.5px;color:var(--d-ink3);">73% avg compression ratio</div>
+            </div>
+          </div>
+          <div class="bnav">
+            <div class="bni"><div class="bni-ico">🏠</div><div class="bni-lbl">Home</div></div>
+            <div class="bni"><div class="bni-ico">📝</div><div class="bni-lbl">Notes</div></div>
+            <div class="bni"><div class="bni-ico">📁</div><div class="bni-lbl">Files</div></div>
+            <div class="bni on"><div class="bni-ico">✨</div><div class="bni-lbl">Tools</div></div>
+            <div class="bni"><div class="bni-ico">💼</div><div class="bni-lbl">History</div></div>
+            <div class="bni"><div class="bni-ico">⚙️</div><div class="bni-lbl">Settings</div></div>
+          </div>
+        </div>
+      </div>
+      <span class="phone-sub">3 compression types · Stats</span>
+    </div>
+
+  </div>
+</section>
+<div class="divider"></div>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+  06 · CONVERT & PDF TOOLS
+════════════════════════════════════════════════════════════ -->
+<section id="s-convert" class="section-wrap">
+  <div class="section-head">
+    <span class="section-num">06</span>
+    <div class="section-titles">
+      <div class="eyebrow">Convert & PDF Tools</div>
+      <h2>Merge · Split · Compress · Annotate · Reorder · Img Tools</h2>
+    </div>
+    <span class="section-count">6 screens</span>
+  </div>
+  <div class="screens">
+
+    <!-- MERGE -->
+    <div class="phone-wrap">
+      <span class="phone-label">PDF Merge</span>
+      <div class="phone">
+        <div class="phone-inner">
+          <div class="sb"><span class="sb-time">9:41</span></div>
+          <div class="ab"><span class="ab-back">←</span><div class="ab-titles"><div class="ab-title">Merge PDFs</div></div></div>
+          <div class="sb-body" style="padding:10px 0;display:flex;flex-direction:column;gap:7px;overflow-y:auto;padding-bottom:12px;">
+            <div class="drop-zone">
+              <div class="dz-ico">📂</div>
+              <div class="dz-ttl">+ Add PDFs to merge</div>
+              <div class="dz-sub">Tap to pick from files</div>
+            </div>
+            <div style="padding:0 14px;font-size:11px;font-weight:700;color:var(--d-ink);">3 files queued</div>
+            <div style="padding:0 14px;display:flex;flex-direction:column;gap:5px;">
+              <div class="merge-item">
+                <span class="drag-h">⠿</span>
+                <div class="merge-num">1</div>
+                <div class="fi-icon" style="background:rgba(209,87,75,.15);width:26px;height:26px;border-radius:7px;font-size:12px;">📕</div>
+                <div style="flex:1;"><div class="fi-n">Contract_NDA.pdf</div><div class="fi-m">458 KB · 4 pages</div></div>
+                <span style="color:var(--pdf);font-size:13px;">✕</span>
+              </div>
+              <div class="merge-item">
+                <span class="drag-h">⠿</span>
+                <div class="merge-num">2</div>
+                <div class="fi-icon" style="background:rgba(209,87,75,.15);width:26px;height:26px;border-radius:7px;font-size:12px;">📕</div>
+                <div style="flex:1;"><div class="fi-n">Invoice_Oct.pdf</div><div class="fi-m">1.2 MB · 2 pages</div></div>
+                <span style="color:var(--pdf);font-size:13px;">✕</span>
+              </div>
+              <div class="merge-item">
+                <span class="drag-h">⠿</span>
+                <div class="merge-num">3</div>
+                <div class="fi-icon" style="background:rgba(209,87,75,.15);width:26px;height:26px;border-radius:7px;font-size:12px;">📕</div>
+                <div style="flex:1;"><div class="fi-n">Scan_Sept.pdf</div><div class="fi-m">2.1 MB · 8 pages</div></div>
+                <span style="color:var(--pdf);font-size:13px;">✕</span>
+              </div>
+            </div>
+            <div style="padding:0 14px;"><div class="btn-p">🔀 Merge 3 PDFs → 14 pages</div></div>
+          </div>
+        </div>
+      </div>
+      <span class="phone-sub">Drag-reorder · Merge button</span>
+    </div>
+
+    <!-- SPLIT -->
+    <div class="phone-wrap">
+      <span class="phone-label">PDF Split</span>
+      <div class="phone">
+        <div class="phone-inner">
+          <div class="sb"><span class="sb-time">9:41</span></div>
+          <div class="ab"><span class="ab-back">←</span><div class="ab-titles"><div class="ab-title">Split PDF</div><div class="ab-sub">Contract_NDA.pdf · 4 pages</div></div></div>
+          <div class="sb-body" style="padding:10px 0;display:flex;flex-direction:column;gap:7px;overflow-y:auto;padding-bottom:12px;">
+            <div style="padding:0 14px;font-size:10px;font-weight:700;color:var(--d-ink);">Split mode</div>
+            <div class="qtoggle">
+              <div class="qt on">By Page</div>
+              <div class="qt">By Range</div>
+              <div class="qt">Extract</div>
+            </div>
+            <div style="padding:0 14px;font-size:10px;font-weight:700;color:var(--d-ink);">Select pages</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:0 14px;">
+              <div style="background:var(--d-surface);border:1.5px solid var(--accent);border-radius:var(--r-md);padding:8px;display:flex;flex-direction:column;gap:4px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;"><span style="font-size:9px;font-weight:700;color:var(--d-ink);">Page 1</span><div style="width:14px;height:14px;border-radius:4px;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:8px;color:#fff;">✓</div></div>
+                <div style="height:44px;background:linear-gradient(135deg,var(--d-s2),var(--d-s3));border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:7px;color:var(--d-ink3);">Preview</div>
+              </div>
+              <div style="background:var(--d-surface);border:1.5px solid var(--accent);border-radius:var(--r-md);padding:8px;display:flex;flex-direction:column;gap:4px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;"><span style="font-size:9px;font-weight:700;color:var(--d-ink);">Page 2</span><div style="width:14px;height:14px;border-radius:4px;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:8px;color:#fff;">✓</div></div>
+                <div style="height:44px;background:linear-gradient(135deg,var(--d-s2),var(--d-s3));border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:7px;color:var(--d-ink3);">Preview</div>
+              </div>
+              <div style="background:var(--d-surface);border:1px solid var(--d-line);border-radius:var(--r-md);padding:8px;display:flex;flex-direction:column;gap:4px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;"><span style="font-size:9px;font-weight:700;color:var(--d-ink);">Page 3</span><div style="width:14px;height:14px;border-radius:4px;border:1.5px solid var(--d-line2);"></div></div>
+                <div style="height:44px;background:var(--d-s2);border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:7px;color:var(--d-ink3);">Preview</div>
+              </div>
+              <div style="background:var(--d-surface);border:1px solid var(--d-line);border-radius:var(--r-md);padding:8px;display:flex;flex-direction:column;gap:4px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;"><span style="font-size:9px;font-weight:700;color:var(--d-ink);">Page 4</span><div style="width:14px;height:14px;border-radius:4px;border:1.5px solid var(--d-line2);"></div></div>
+                <div style="height:44px;background:var(--d-s2);border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:7px;color:var(--d-ink3);">Preview</div>
+              </div>
+            </div>
+            <div style="padding:0 14px;"><div class="btn-p">✂️ Extract 2 Pages</div></div>
+          </div>
+        </div>
+      </div>
+      <span class="phone-sub">Visual page grid · Multi-select</span>
+    </div>
+
+    <!-- COMPRESS -->
+    <div class="phone-wrap">
+      <span class="phone-label">PDF Compress</span>
+      <div class="phone">
+        <div class="phone-inner">
+          <div class="sb"><span class="sb-time">9:41</span></div>
+          <div class="ab"><span class="ab-back">←</span><div class="ab-titles"><div class="ab-title">Compress PDF</div></div></div>
+          <div class="sb-body" style="padding:10px 0;display:flex;flex-direction:column;gap:8px;overflow-y:auto;padding-bottom:12px;">
+            <div class="compress-preview">
+              <div style="font-size:44px;">📕</div>
+              <div style="font-size:9.5px;font-weight:600;color:var(--d-ink);">Invoice_Oct_2025.pdf</div>
+              <div class="size-compare">
+                <div class="sz">
+                  <div class="sz-val">1.2 MB</div>
+                  <div class="sz-lbl">Original</div>
+                </div>
+                <div class="sz-arrow">→</div>
+                <div class="sz">
+                  <div class="sz-val good">284 KB</div>
+                  <div class="sz-lbl">Output</div>
+                </div>
+              </div>
+              <div style="width:100%;display:flex;flex-direction:column;gap:3px;">
+                <div class="pbar" style="width:100%;"><div class="pbar-fill" style="width:77%;background:linear-gradient(90deg,var(--xls),var(--accent-light));"></div></div>
+                <div style="font-size:8px;color:var(--xls);font-weight:700;text-align:center;">77% size reduction</div>
+              </div>
+            </div>
+            <div style="padding:0 14px;font-size:10px;font-weight:700;color:var(--d-ink);">Quality level</div>
+            <div class="qtoggle">
+              <div class="qt">Maximum</div>
+              <div class="qt on">High</div>
+              <div class="qt">Medium</div>
+              <div class="qt">Low</div>
+            </div>
+            <div style="margin:0 14px;background:var(--d-surface);border:1px solid var(--d-line);border-radius:var(--r-md);padding:10px;">
+              <div style="font-size:8.5px;color:var(--d-ink3);margin-bottom:4px;">Estimated output</div>
+              <div style="font-size:15px;font-weight:900;color:var(--d-ink);letter-spacing:-0.3px;">~284 KB</div>
+            </div>
+            <div style="padding:0 14px;"><div class="btn-p">🗜️ Compress Now</div></div>
+          </div>
+        </div>
+      </div>
+      <span class="phone-sub">Quality selector · Live size diff</span>
+    </div>
+
+    <!-- ANNOTATE -->
+    <div class="phone-wrap">
+      <span class="phone-label">PDF Sign & Annotate</span>
+      <div class="phone">
+        <div class="phone-inner">
+          <div class="sb"><span class="sb-time">9:41</span></div>
+          <div class="ab"><span class="ab-back">←</span><div class="ab-titles"><div class="ab-title">Sign & Edit</div></div><span style="font-size:10px;color:var(--accent-light);font-weight:700;">Save</span></div>
+          <div class="ann-tb">
+            <div class="at on">✏️</div>
+            <div class="at">🖊️</div>
+            <div class="at">💬</div>
+            <div class="at">🟡</div>
+            <div class="at">⬜</div>
+            <div class="at">📝</div>
+            <div class="at">🔏</div>
+            <div class="at" style="margin-left:auto;">↩️</div>
+          </div>
+          <div style="flex:1;display:flex;flex-direction:column;overflow:hidden;">
+            <div class="ann-canvas" style="flex:1;margin:8px 12px 4px;">
+              <div class="ann-text">
+                <div style="font-weight:700;font-size:9px;margin-bottom:4px;">SERVICE AGREEMENT</div>
+                This agreement is entered into by DocXpress Inc. and the client for document management services as outlined herein. Both parties agree to the terms.
+              </div>
+              <div class="ann-hl" style="top:46px;left:10px;right:10px;"></div>
+              <div class="ann-sig" style="bottom:16px;right:12px;">Ranesh K.</div>
+            </div>
+            <div class="ann-colors">
+              <div class="ann-col on" style="background:#1E3A8A;"></div>
+              <div class="ann-col" style="background:#B3372C;"></div>
+              <div class="ann-col" style="background:#2E7D5B;"></div>
+              <div class="ann-col" style="background:#101418;"></div>
+              <div class="ann-col" style="background:#FFD700;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <span class="phone-sub">Draw · Highlight · Signature</span>
+    </div>
+
+    <!-- REORDER -->
+    <div class="phone-wrap">
+      <span class="phone-label">PDF Reorder Pages</span>
+      <div class="phone">
+        <div class="phone-inner">
+          <div class="sb"><span class="sb-time">9:41</span></div>
+          <div class="ab"><span class="ab-back">←</span><div class="ab-titles"><div class="ab-title">Reorder Pages</div><div class="ab-sub">Contract_NDA.pdf</div></div><span style="font-size:10px;color:var(--accent-light);font-weight:700;">Done</span></div>
+          <div class="sb-body" style="padding:10px 14px;display:flex;flex-direction:column;gap:8px;overflow-y:auto;padding-bottom:12px;">
+            <div style="font-size:8.5px;color:var(--d-ink3);text-align:center;padding:2px 0;">⠿ Long-press a page to drag and reorder</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;">
+              <div style="background:var(--d-surface);border:2px solid var(--accent);border-radius:var(--r-md);padding:8px;display:flex;flex-direction:column;gap:4px;align-items:center;box-shadow:0 0 0 4px var(--accent-wash);">
+                <div style="width:34px;height:46px;background:linear-gradient(135deg,var(--d-s2),var(--d-s3));border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:16px;">📄</div>
+                <div style="font-size:8px;font-weight:800;color:var(--accent-light);">1</div>
+              </div>
+              <div style="background:var(--d-surface);border:1px solid var(--d-line);border-radius:var(--r-md);padding:8px;display:flex;flex-direction:column;gap:4px;align-items:center;">
+                <div style="width:34px;height:46px;background:linear-gradient(135deg,var(--d-s2),var(--d-s3));border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:16px;">📄</div>
+                <div style="font-size:8px;font-weight:600;color:var(--d-ink3);">2</div>
+              </div>
+              <div style="background:var(--d-surface);border:1px solid var(--d-line);border-radius:var(--r-md);padding:8px;display:flex;flex-direction:column;gap:4px;align-items:center;">
+                <div style="width:34px;height:46px;background:linear-gradient(135deg,var(--d-s2),var(--d-s3));border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:16px;">📄</div>
+                <div style="font-size:8px;font-weight:600;color:var(--d-ink3);">3</div>
+              </div>
+              <div style="background:var(--d-surface);border:1px solid var(--d-line);border-radius:var(--r-md);padding:8px;display:flex;flex-direction:column;gap:4px;align-items:center;">
+                <div style="width:34px;height:46px;background:linear-gradient(135deg,var(--d-s2),var(--d-s3));border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:16px;">📄</div>
+                <div style="font-size:8px;font-weight:600;color:var(--d-ink3);">4</div>
+              </div>
+            </div>
+            <div class="btn-p">✅ Save New Order</div>
+          </div>
+        </div>
+      </div>
+      <span class="phone-sub">Drag grid · Selected state ring</span>
+    </div>
+
+    <!-- IMG TO PDF -->
+    <div class="phone-wrap">
+      <span class="phone-label">Image → PDF</span>
+      <div class="phone">
+        <div class="phone-inner">
+          <div class="sb"><span class="sb-time">9:41</span></div>
+          <div class="ab"><span class="ab-back">←</span><div class="ab-titles"><div class="ab-title">Image to PDF</div></div></div>
+          <div class="sb-body" style="padding:10px 0;display:flex;flex-direction:column;gap:8px;overflow-y:auto;padding-bottom:12px;">
+            <div class="drop-zone">
+              <div class="dz-ico">🖼️</div>
+              <div class="dz-ttl">+ Add Images</div>
+              <div class="dz-sub">JPG, PNG, HEIC, WebP</div>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:0 14px;">
+              <div style="aspect-ratio:3/4;background:linear-gradient(135deg,var(--d-s2),var(--d-s3));border-radius:var(--r-sm);border:1px solid var(--d-line);display:flex;align-items:center;justify-content:center;font-size:20px;position:relative;">🏞️<div style="position:absolute;top:3px;right:3px;width:14px;height:14px;border-radius:3px;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:7px;color:#fff;">✓</div></div>
+              <div style="aspect-ratio:3/4;background:linear-gradient(135deg,var(--d-s2),var(--d-s3));border-radius:var(--r-sm);border:1px solid var(--d-line);display:flex;align-items:center;justify-content:center;font-size:20px;position:relative;">🏞️<div style="position:absolute;top:3px;right:3px;width:14px;height:14px;border-radius:3px;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:7px;color:#fff;">✓</div></div>
+              <div style="aspect-ratio:3/4;background:linear-gradient(135deg,var(--d-s2),var(--d-s3));border-radius:var(--r-sm);border:1px solid var(--d-line);display:flex;align-items:center;justify-content:center;font-size:20px;">🏞️</div>
+            </div>
+            <div style="margin:0 14px;background:var(--d-surface);border:1px solid var(--d-line);border-radius:var(--r-md);padding:10px;display:flex;flex-direction:column;gap:6px;">
+              <div style="font-size:9.5px;font-weight:700;color:var(--d-ink);">PDF Options</div>
+              <div class="qtoggle" style="padding:0;"><div class="qt on">A4</div><div class="qt">Letter</div><div class="qt">Auto</div></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;"><span style="font-size:9px;color:var(--d-ink3);">Portrait orientation</span><div class="tgl"></div></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;"><span style="font-size:9px;color:var(--d-ink3);">High quality output</span><div class="tgl"></div></div>
+            </div>
+            <div style="padding:0 14px;"><div class="btn-p">📄 Create PDF (3 images)</div></div>
+          </div>
+        </div>
+      </div>
+      <span class="phone-sub">Batch select · Page options</span>
+    </div>
+
+  </div>
+</section>
+<div class="divider"></div>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+  07 · NOTES
+════════════════════════════════════════════════════════════ -->
+<section id="s-notes" class="section-wrap">
+  <div class="section-head">
+    <span class="section-num">07</span>
+    <div class="section-titles">
+      <div class="eyebrow">Notes</div>
+      <h2>Notes List · Rich Text Editor · Word Count</h2>
+    </div>
+    <span class="section-count">2 screens</span>
+  </div>
+  <div class="screens">
+
+    <!-- NOTES LIST -->
+    <div class="phone-wrap">
+      <span class="phone-label">Notes · List</span>
+      <div class="phone" style="position:relative;">
+        <div class="phone-inner">
+          <div class="sb"><span class="sb-time">9:41</span></div>
+          <div class="ab"><div class="ab-titles"><div class="ab-title">📝 Notes</div></div><span style="font-size:10px;color:var(--accent-light);font-weight:700;">⊞ Grid</span></div>
+          <div class="sb-body" style="padding:10px 0;display:flex;flex-direction:column;gap:6px;overflow-y:auto;padding-bottom:64px;">
+            <div class="search-row"><div class="search-field"><span class="search-field-icon">🔍</span><span>Search notes…</span></div></div>
+            <div style="padding:0 14px;display:flex;flex-direction:column;gap:6px;">
+              <div class="note-card work">
+                <div class="nc-tag" style="background:rgba(36,56,184,.12);color:var(--accent-light);">📋 Work</div>
+                <div class="nc-n">Q4 Planning Notes</div>
+                <div class="nc-p">Review all project timelines, align with team on deliverables. Key: budget approval, resource allocation…</div>
+                <div class="nc-d">Today, 10:30 AM</div>
+              </div>
+              <div class="note-card personal">
+                <div class="nc-tag" style="background:rgba(46,125,91,.12);color:var(--pine-light);">📌 Personal</div>
+                <div class="nc-n">Shopping List</div>
+                <div class="nc-p">Milk, eggs, coffee beans, bread, yogurt, apples, printer paper, ink…</div>
+                <div class="nc-d">Yesterday, 3:15 PM</div>
+              </div>
+              <div class="note-card ideas">
+                <div class="nc-tag" style="background:rgba(181,112,42,.12);color:var(--ochre-light);">💡 Ideas</div>
+                <div class="nc-n">App Feature Ideas</div>
+                <div class="nc-p">Batch rename, folder organisation, iCloud sync, widget for quick scan…</div>
+                <div class="nc-d">Sep 20, 2025</div>
+              </div>
+            </div>
+          </div>
+          <div class="fab-btn">+</div>
+          <div class="bnav">
+            <div class="bni"><div class="bni-ico">🏠</div><div class="bni-lbl">Home</div></div>
+            <div class="bni on"><div class="bni-ico">📝</div><div class="bni-lbl">Notes</div></div>
+            <div class="bni"><div class="bni-ico">📁</div><div class="bni-lbl">Files</div></div>
+            <div class="bni"><div class="bni-ico">✨</div><div class="bni-lbl">Tools</div></div>
+            <div class="bni"><div class="bni-ico">💼</div><div class="bni-lbl">History</div></div>
+            <div class="bni"><div class="bni-ico">⚙️</div><div class="bni-lbl">Settings</div></div>
+          </div>
+        </div>
+      </div>
+      <span class="phone-sub">Colour-coded tags · Floating + button</span>
+    </div>
+
+    <!-- NOTE EDITOR -->
+    <div class="phone-wrap">
+      <span class="phone-label">Note Editor</span>
+      <div class="phone">
+        <div class="phone-inner">
+          <div class="sb"><span class="sb-time">9:41</span></div>
+          <div class="ab"><span class="ab-back">←</span><div class="ab-titles"><div class="ab-title">Q4 Planning Notes</div><div class="ab-sub">87 words · Auto-saved</div></div><span style="font-size:10px;color:var(--accent-light);font-weight:700;">Share</span></div>
+          <div class="editor-tb">
+            <div class="et on">B</div>
+            <div class="et"><em>I</em></div>
+            <div class="et"><u>U</u></div>
+            <div class="et">H1</div>
+            <div class="et">H2</div>
+            <div class="et">≡</div>
+            <div class="et">•</div>
+            <div class="et" style="font-size:9px;">🎨</div>
+            <div class="et">🔗</div>
+            <div class="et" style="margin-left:auto;">↩️</div>
+          </div>
+          <div class="editor-area">
+            <div class="ed-h1">Q4 Planning Notes</div>
+            <div class="ed-h2">Key Objectives</div>
+            <div class="ed-p">
+              • Complete budget review by Oct 15<br/>
+              • <strong style="color:var(--d-ink);font-weight:700;">Resource allocation</strong> — 3 new hires<br/>
+              • Q3 retrospective with leadership<br/>
+              • Launch feature v2.0 by Nov 1<br/><br/>
+              <span style="color:var(--d-ink3);">Additional notes from the team sync meeting held on 20 Sep…</span>
+            </div>
+          </div>
+          <div class="editor-footer">
+            <div class="ef-stat">🔤 87 words</div>
+            <div class="ef-stat">432 chars</div>
+            <div class="ef-export">📤 Export PDF</div>
+          </div>
+        </div>
+      </div>
+      <span class="phone-sub">Rich text · Formatting toolbar · Export</span>
+    </div>
+
+  </div>
+</section>
+<div class="divider"></div>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+  08 · HISTORY
+════════════════════════════════════════════════════════════ -->
+<section id="s-history" class="section-wrap">
+  <div class="section-head">
+    <span class="section-num">08</span>
+    <div class="section-titles">
+      <div class="eyebrow">Job History</div>
+      <h2>All Tasks · Done / Failed States · Timestamps</h2>
+    </div>
+    <span class="section-count">1 screen</span>
+  </div>
+  <div class="screens">
+    <div class="phone-wrap">
+      <span class="phone-label">History · Jobs</span>
+      <div class="phone">
+        <div class="phone-inner">
+          <div class="sb"><span class="sb-time">9:41</span></div>
+          <div class="ab"><div class="ab-titles"><div class="ab-title">💼 History</div></div><span style="font-size:9.5px;color:var(--pdf);font-weight:700;">Clear all</span></div>
+          <div class="sb-body" style="padding:10px 0;display:flex;flex-direction:column;gap:6px;overflow-y:auto;padding-bottom:8px;">
+            <div style="padding:0 14px;display:flex;flex-direction:column;gap:5px;">
+              <div class="job-item"><div class="job-ico" style="background:rgba(209,87,75,.15)">🔀</div><div style="flex:1;"><div class="job-n">PDF Merge</div><div class="job-m">3 files · Invoice.pdf · Today 10:22</div></div><span class="badge-ok">Done</span></div>
+              <div class="job-item"><div class="job-ico" style="background:rgba(91,134,216,.15)">🗜️</div><div style="flex:1;"><div class="job-n">PDF Compress</div><div class="job-m">1.2MB → 284KB · Today 09:55</div></div><span class="badge-ok">Done</span></div>
+              <div class="job-item"><div class="job-ico" style="background:rgba(209,87,75,.15)">📷</div><div style="flex:1;"><div class="job-n">Document Scan</div><div class="job-m">Scan_Sept.pdf · 3 pages · Yesterday</div></div><span class="badge-ok">Done</span></div>
+              <div class="job-item"><div class="job-ico" style="background:rgba(145,135,218,.15)">🖼️</div><div style="flex:1;"><div class="job-n">Image → PDF</div><div class="job-m">4 images converted · Sep 22</div></div><span class="badge-ok">Done</span></div>
+              <div class="job-item"><div class="job-ico" style="background:rgba(216,149,81,.15)">✂️</div><div style="flex:1;"><div class="job-n">PDF Split</div><div class="job-m">Pages 2–4 · Sep 20</div></div><span class="badge-fail">Failed</span></div>
+              <div class="job-item"><div class="job-ico" style="background:rgba(72,168,126,.15)">🎬</div><div style="flex:1;"><div class="job-n">Video Compress</div><div class="job-m">720p → 360p · 120MB saved · Sep 18</div></div><span class="badge-ok">Done</span></div>
+            </div>
+          </div>
+          <div class="bnav">
+            <div class="bni"><div class="bni-ico">🏠</div><div class="bni-lbl">Home</div></div>
+            <div class="bni"><div class="bni-ico">📝</div><div class="bni-lbl">Notes</div></div>
+            <div class="bni"><div class="bni-ico">📁</div><div class="bni-lbl">Files</div></div>
+            <div class="bni"><div class="bni-ico">✨</div><div class="bni-lbl">Tools</div></div>
+            <div class="bni on"><div class="bni-ico">💼</div><div class="bni-lbl">History</div></div>
+            <div class="bni"><div class="bni-ico">⚙️</div><div class="bni-lbl">Settings</div></div>
+          </div>
+        </div>
+      </div>
+      <span class="phone-sub">All job types · Status badges</span>
+    </div>
+  </div>
+</section>
+<div class="divider"></div>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+  09 · SETTINGS
+════════════════════════════════════════════════════════════ -->
+<section id="s-settings" class="section-wrap">
+  <div class="section-head">
+    <span class="section-num">09</span>
+    <div class="section-titles">
+      <div class="eyebrow">Settings</div>
+      <h2>Settings · Profile · Colour Palette Picker</h2>
+    </div>
+    <span class="section-count">3 screens</span>
+  </div>
+  <div class="screens">
+
+    <!-- SETTINGS -->
+    <div class="phone-wrap">
+      <span class="phone-label">Settings</span>
+      <div class="phone">
+        <div class="phone-inner">
+          <div class="sb"><span class="sb-time">9:41</span></div>
+          <div class="ab"><span class="ab-back">←</span><div class="ab-titles"><div class="ab-title">Settings</div></div></div>
+          <div class="sb-body" style="overflow-y:auto;padding-bottom:8px;">
+            <div class="stt-lbl">You</div>
+            <div class="stt-grp">
+              <div class="stt-row"><div class="stt-ico" style="background:rgba(91,134,216,.15)">👤</div><div class="stt-n">Name</div><div class="stt-v">Ranesh</div><div class="chev">›</div></div>
+              <div class="stt-row"><div class="stt-ico" style="background:rgba(255,215,0,.1)">👑</div><div class="stt-n">DocXpress Pro</div><div style="font-size:9px;font-weight:700;color:var(--xls);">Active · Annual</div><div class="chev">›</div></div>
+            </div>
+            <div class="stt-lbl">Appearance</div>
+            <div class="stt-grp">
+              <div class="stt-row"><div class="stt-ico" style="background:rgba(145,135,218,.15)">🎨</div><div class="stt-n">Colour Palette</div><div style="display:flex;align-items:center;gap:4px;"><div style="width:12px;height:12px;border-radius:50%;background:var(--accent);"></div><div class="stt-v">Indigo</div></div><div class="chev">›</div></div>
+              <div class="stt-row"><div class="stt-ico" style="background:rgba(16,20,24,.3)">🌙</div><div class="stt-n">Dark Mode</div><div class="tgl"></div></div>
+            </div>
+            <div class="stt-lbl">App</div>
+            <div class="stt-grp">
+              <div class="stt-row"><div class="stt-ico" style="background:rgba(72,168,126,.15)">🌐</div><div class="stt-n">Language</div><div class="stt-v">English</div><div class="chev">›</div></div>
+              <div class="stt-row"><div class="stt-ico" style="background:rgba(209,87,75,.15)">💾</div><div class="stt-n">Save Location</div><div class="stt-v">Documents</div><div class="chev">›</div></div>
+              <div class="stt-row"><div class="stt-ico" style="background:rgba(181,112,42,.15)">🔔</div><div class="stt-n">Notifications</div><div class="tgl off"></div></div>
+              <div class="stt-row"><div class="stt-ico" style="background:rgba(91,134,216,.15)">🔢</div><div class="stt-n">Scan OCR</div><div class="tgl"></div></div>
+            </div>
+            <div class="stt-lbl">About</div>
+            <div class="stt-grp">
+              <div class="stt-row"><div class="stt-ico" style="background:rgba(91,134,216,.1)">ℹ️</div><div class="stt-n">Version</div><div class="stt-v mono">1.0.8 (20)</div></div>
+              <div class="stt-row"><div class="stt-ico" style="background:rgba(209,87,75,.12)">🗑️</div><div class="stt-n stt-danger">Delete Account</div><div class="chev" style="color:var(--pdf);">›</div></div>
+            </div>
+          </div>
+          <div class="bnav">
+            <div class="bni"><div class="bni-ico">🏠</div><div class="bni-lbl">Home</div></div>
+            <div class="bni"><div class="bni-ico">📝</div><div class="bni-lbl">Notes</div></div>
+            <div class="bni"><div class="bni-ico">📁</div><div class="bni-lbl">Files</div></div>
+            <div class="bni"><div class="bni-ico">✨</div><div class="bni-lbl">Tools</div></div>
+            <div class="bni"><div class="bni-ico">💼</div><div class="bni-lbl">History</div></div>
+            <div class="bni on"><div class="bni-ico">⚙️</div><div class="bni-lbl">Settings</div></div>
+          </div>
+        </div>
+      </div>
+      <span class="phone-sub">Groups · Toggles · Active accent dot</span>
+    </div>
+
+    <!-- PROFILE -->
+    <div class="phone-wrap">
+      <span class="phone-label">Profile</span>
+      <div class="phone">
+        <div class="phone-inner">
+          <div class="sb"><span class="sb-time">9:41</span></div>
+          <div class="ab"><span class="ab-back">←</span><div class="ab-titles"><div class="ab-title">My Profile</div></div><span style="font-size:10px;color:var(--accent-light);font-weight:700;">Edit</span></div>
+          <div class="sb-body" style="overflow-y:auto;padding-bottom:8px;">
+            <div class="prof-hero">
+              <div class="prof-av">R</div>
+              <div class="prof-name">Ranesh Kumar</div>
+              <div class="prof-email">ranesh@email.com</div>
+              <div class="prof-pro">👑 Pro · Annual plan</div>
+            </div>
+            <div class="prof-stats">
+              <div class="ps"><div class="ps-v">14</div><div class="ps-l">Files</div></div>
+              <div class="ps"><div class="ps-v">47</div><div class="ps-l">Jobs</div></div>
+              <div class="ps"><div class="ps-v">3</div><div class="ps-l">Notes</div></div>
+            </div>
+            <div class="stt-lbl">Account</div>
+            <div class="stt-grp">
+              <div class="stt-row"><div class="stt-ico" style="background:rgba(91,134,216,.15)">👤</div><div class="stt-n">Full Name</div><div class="stt-v">Ranesh Kumar</div><div class="chev">›</div></div>
+              <div class="stt-row"><div class="stt-ico" style="background:rgba(91,134,216,.1)">✉️</div><div class="stt-n">Email</div><div class="stt-v">ranesh@…</div><div class="chev">›</div></div>
+            </div>
+            <div style="margin:8px 14px;">
+              <div style="background:rgba(209,87,75,.08);border:1px solid rgba(209,87,75,.2);border-radius:var(--r-md);padding:10px;display:flex;align-items:center;gap:8px;">
+                <span style="font-size:14px;">🚪</span>
+                <span style="font-size:11px;font-weight:700;color:var(--pdf);">Sign Out</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <span class="phone-sub">Avatar · Stats · Pro badge · Sign out</span>
+    </div>
+
+    <!-- COLOUR PALETTE -->
+    <div class="phone-wrap">
+      <span class="phone-label">Colour Palette</span>
+      <div class="phone">
+        <div class="phone-inner">
+          <div class="sb"><span class="sb-time">9:41</span></div>
+          <div class="ab"><span class="ab-back">←</span><div class="ab-titles"><div class="ab-title">Choose Theme</div><div class="ab-sub">Works in dark & light modes</div></div></div>
+          <div class="sb-body" style="padding:10px 0;overflow-y:auto;padding-bottom:12px;">
+            <div class="palette-grid">
+              <div class="pal-card" style="border-color:rgba(36,56,184,.5);">
+                <div class="pal-swatch" style="background:#2438B8;"></div>
+                <div class="pal-name">Indigo</div>
+                <div class="pal-desc" style="color:var(--accent-light);">✓ Active</div>
+              </div>
+              <div class="pal-card">
+                <div class="pal-swatch" style="background:#2E7D5B;"></div>
+                <div class="pal-name">Pine</div>
+                <div class="pal-desc">Nature green</div>
+              </div>
+              <div class="pal-card">
+                <div class="pal-swatch" style="background:#B3372C;"></div>
+                <div class="pal-name">Clay</div>
+                <div class="pal-desc">Warm red</div>
+              </div>
+              <div class="pal-card">
+                <div class="pal-swatch" style="background:#6B5BB5;"></div>
+                <div class="pal-name">Violet</div>
+                <div class="pal-desc">Deep purple</div>
+              </div>
+              <div class="pal-card">
+                <div class="pal-swatch" style="background:#B5702A;"></div>
+                <div class="pal-name">Ochre</div>
+                <div class="pal-desc">Amber warm</div>
+              </div>
+              <div class="pal-card">
+                <div class="pal-swatch" style="background:#4A5560;"></div>
+                <div class="pal-name">Slate</div>
+                <div class="pal-desc">Minimal grey</div>
+              </div>
+            </div>
+            <div style="margin:10px 14px 0;background:var(--d-surface);border:1px solid var(--d-line);border-radius:var(--r-md);padding:10px;display:flex;flex-direction:column;gap:5px;">
+              <div style="font-size:9.5px;font-weight:700;color:var(--d-ink);">Preview</div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <div style="padding:5px 10px;background:var(--accent);border-radius:6px;font-size:8.5px;font-weight:700;color:#fff;">Primary</div>
+                <div style="padding:5px 10px;background:var(--accent-wash);border:1px solid rgba(142,155,255,.2);border-radius:6px;font-size:8.5px;font-weight:700;color:var(--accent-light);">Wash</div>
+                <div style="padding:5px 10px;background:var(--d-surface);border:1px solid var(--d-line);border-radius:6px;font-size:8.5px;font-weight:700;color:var(--d-ink2);">Surface</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <span class="phone-sub">6 themes · Live preview strip</span>
+    </div>
+
+  </div>
+</section>
+<div class="divider"></div>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+  10 · PRO PAYWALL
+════════════════════════════════════════════════════════════ -->
+<section id="s-paywall" class="section-wrap">
+  <div class="section-head">
+    <span class="section-num">10</span>
+    <div class="section-titles">
+      <div class="eyebrow">Pro Paywall</div>
+      <h2>Weekly · Annual · Lifetime · Elite · Success</h2>
+    </div>
+    <span class="section-count">3 screens</span>
+  </div>
+  <div class="screens">
+
+    <!-- PAYWALL ANNUAL -->
+    <div class="phone-wrap">
+      <span class="phone-label">Paywall · Annual</span>
+      <div class="phone">
+        <div class="phone-inner" style="padding-top:0;">
+          <div class="paywall-sheet">
+            <div class="pw-handle"></div>
+            <div class="pw-hero">
+              <div class="pw-crown">👑</div>
+              <div class="pw-ttl">Unlock DocXpress Pro</div>
+              <div class="pw-sub">Unlimited tools · No ads · Offline-first</div>
+            </div>
+            <div class="pw-feats">
+              <div class="pw-feat"><span class="pw-check">✓</span> Unlimited PDF Merge, Split & Compress</div>
+              <div class="pw-feat"><span class="pw-check">✓</span> Unlimited document scans per day</div>
+              <div class="pw-feat"><span class="pw-check">✓</span> Sign, annotate & watermark PDFs</div>
+              <div class="pw-feat"><span class="pw-check">✓</span> Password protect & unlock PDFs</div>
+              <div class="pw-feat"><span class="pw-check">✓</span> Video compression up to 4K</div>
+            </div>
+            <div class="pw-plans">
+              <div class="pw-plan">
+                <div class="pw-radio"></div>
+                <div class="pw-pi"><div class="pw-pn">Weekly</div><div class="pw-ps">5 days free trial</div></div>
+                <div class="pw-pr">₹35</div>
+              </div>
+              <div class="pw-plan on">
+                <div class="pw-plan-badge">BEST VALUE</div>
+                <div class="pw-radio on"></div>
+                <div class="pw-pi"><div class="pw-pn">Annual</div><div class="pw-ps">7 days free · ₹12.50/mo</div></div>
+                <div style="text-align:right;"><div class="pw-pr-old">₹300</div><div class="pw-pr">₹150</div></div>
+              </div>
+              <div class="pw-plan">
+                <div class="pw-radio"></div>
+                <div class="pw-pi"><div class="pw-pn">Lifetime</div><div class="pw-ps">One-time payment</div></div>
+                <div style="text-align:right;"><div class="pw-pr-old">₹1,000</div><div class="pw-pr">₹500</div></div>
+              </div>
+            </div>
+            <div class="pw-cta">🚀 Start 7-Day Free Trial</div>
+            <div class="pw-footer">Cancel anytime · Secure via Google Play / App Store<br/>Restore Purchase · Privacy Policy · Terms of Service</div>
+          </div>
+        </div>
+      </div>
+      <span class="phone-sub">Annual selected · BEST VALUE badge</span>
+    </div>
+
+    <!-- PAYWALL LIFETIME / ELITE -->
+    <div class="phone-wrap">
+      <span class="phone-label">Paywall · Lifetime</span>
+      <div class="phone">
+        <div class="phone-inner" style="padding-top:0;">
+          <div class="paywall-sheet">
+            <div class="pw-handle"></div>
+            <div class="pw-hero">
+              <div class="pw-crown" style="background:linear-gradient(135deg,var(--violet-light),var(--violet));">💎</div>
+              <div class="pw-ttl">One-Time Purchase</div>
+              <div class="pw-sub">Pay once, own forever · No recurring fees</div>
+            </div>
+            <div class="pw-feats">
+              <div class="pw-feat"><span class="pw-check">✓</span> All Pro features, forever</div>
+              <div class="pw-feat"><span class="pw-check">✓</span> No recurring charges, ever</div>
+              <div class="pw-feat"><span class="pw-check">✓</span> All future updates included</div>
+              <div class="pw-feat"><span class="pw-check">✓</span> Elite: priority cloud processing</div>
+            </div>
+            <div class="pw-plans">
+              <div class="pw-plan on" style="border-color:var(--violet);background:rgba(107,91,181,.08);">
+                <div class="pw-radio on" style="border-color:var(--violet);background:var(--violet);"></div>
+                <div class="pw-pi"><div class="pw-pn">Lifetime</div><div class="pw-ps">All Pro tools forever</div></div>
+                <div style="text-align:right;"><div class="pw-pr-old">₹1,000</div><div class="pw-pr">₹500</div></div>
+              </div>
+              <div class="pw-plan" style="background:linear-gradient(135deg,rgba(255,215,0,.03),rgba(255,140,0,.03));border-color:rgba(255,140,0,.2);">
+                <div class="pw-radio"></div>
+                <div class="pw-pi"><div class="pw-pn" style="color:#F59E0B;">Elite Lifetime 🏆</div><div class="pw-ps">Priority + cloud features</div></div>
+                <div style="text-align:right;"><div class="pw-pr-old">₹1,300</div><div class="pw-pr" style="color:#F59E0B;">₹650</div></div>
+              </div>
+            </div>
+            <div class="pw-cta" style="background:linear-gradient(135deg,var(--violet),var(--accent));">💎 Purchase Lifetime Access</div>
+            <div class="pw-footer">One-time charge · No subscription · All updates included</div>
+          </div>
+        </div>
+      </div>
+      <span class="phone-sub">Lifetime vs Elite comparison</span>
+    </div>
+
+    <!-- PAYWALL SUCCESS -->
+    <div class="phone-wrap">
+      <span class="phone-label">Paywall · Success 🎉</span>
+      <div class="phone">
+        <div class="phone-inner">
+          <div class="sb-body" style="align-items:center;justify-content:center;gap:14px;display:flex;flex-direction:column;padding:20px 14px;">
+            <div style="width:76px;height:76px;background:linear-gradient(135deg,var(--gold-a),var(--gold-b));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:38px;box-shadow:0 16px 48px rgba(255,140,0,.5);">👑</div>
+            <div style="text-align:center;">
+              <div style="font-size:20px;font-weight:900;color:var(--d-ink);letter-spacing:-0.5px;">You're Pro! 🎉</div>
+              <div style="font-size:9.5px;color:var(--d-ink3);margin-top:5px;line-height:1.65;">All features are now unlocked.<br/>Thank you for supporting DocXpress!</div>
+            </div>
+            <div style="background:var(--d-surface);border:1px solid var(--d-line);border-radius:var(--r-md);padding:12px;width:100%;display:flex;flex-direction:column;gap:5px;">
+              <div style="font-size:9.5px;font-weight:700;color:var(--d-ink);margin-bottom:2px;">Your Plan</div>
+              <div style="display:flex;justify-content:space-between;"><span style="font-size:9px;color:var(--d-ink3);">Plan</span><span style="font-size:9px;font-weight:700;color:#F59E0B;">Annual · 7 days free</span></div>
+              <div style="display:flex;justify-content:space-between;"><span style="font-size:9px;color:var(--d-ink3);">Trial ends</span><span style="font-size:9px;font-weight:600;color:var(--d-ink);">Sep 30, 2025</span></div>
+              <div style="display:flex;justify-content:space-between;"><span style="font-size:9px;color:var(--d-ink3);">Next billing</span><span style="font-size:9px;font-weight:600;color:var(--d-ink);">Sep 30, 2026</span></div>
+            </div>
+            <div style="background:var(--accent);color:#fff;font-size:11px;font-weight:700;text-align:center;padding:11px;border-radius:var(--r-md);width:100%;box-shadow:0 4px 14px rgba(36,56,184,.35);">→ Start Using Pro</div>
+          </div>
+        </div>
+      </div>
+      <span class="phone-sub">Post-purchase confirmation screen</span>
+    </div>
+
+  </div>
+</section>
+<div class="divider"></div>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+  11 · LIGHT MODE
+════════════════════════════════════════════════════════════ -->
+<section id="s-light" class="section-wrap">
+  <div class="section-head">
+    <span class="section-num">11</span>
+    <div class="section-titles">
+      <div class="eyebrow">Light Mode</div>
+      <h2>Same screens — crisp light palette across all themes</h2>
+    </div>
+    <span class="section-count">3 screens</span>
+  </div>
+  <div class="screens">
+
+    <!-- LIGHT HOME INDIGO -->
+    <div class="phone-wrap">
+      <span class="phone-label">Light · Home (Indigo)</span>
+      <div class="phone light">
+        <div class="phone-inner">
+          <div class="sb" style="background:var(--l-surface);border-bottom:1px solid var(--l-line);"><span class="sb-time" style="color:var(--l-ink2);">9:41</span><div class="sb-icons"><span class="sb-icon" style="color:var(--l-ink2);">📶</span></div></div>
+          <div class="ab" style="background:var(--l-surface);border-color:var(--l-line);">
+            <div class="ab-logo">📄</div>
+            <div class="ab-titles">
+              <div style="display:flex;align-items:center;gap:5px;"><span class="ab-title" style="color:var(--l-ink);">DocXpress</span><span style="background:rgba(36,56,184,.1);color:var(--accent);font-size:7px;font-weight:800;padding:2px 5px;border-radius:4px;">OFFLINE</span></div>
+              <div class="ab-sub" style="color:var(--l-ink3);">Your document toolkit</div>
+            </div>
+            <span class="ab-badge-pro">👑 PRO</span>
+            <div class="ab-avatar" style="margin-left:4px;">R</div>
+          </div>
+          <div class="sb-body" style="background:var(--l-canvas);padding:10px 0;display:flex;flex-direction:column;gap:8px;overflow-y:auto;padding-bottom:8px;">
+            <div class="greeting"><div class="g-time" style="color:var(--l-ink3);">☀️ Good morning</div><div class="g-name" style="color:var(--l-ink);">Ranesh</div></div>
+            <div class="metrics">
+              <div class="m-card pdf" style="background:var(--l-surface);border-color:var(--l-line);"><div class="m-ico">💾</div><div class="m-val" style="color:var(--pdf);">24.8 MB</div><div class="m-lbl" style="color:var(--l-ink3);">Storage</div></div>
+              <div class="m-card doc" style="background:var(--l-surface);border-color:var(--l-line);"><div class="m-ico">📁</div><div class="m-val" style="color:var(--doc);">14 items</div><div class="m-lbl" style="color:var(--l-ink3);">Files</div></div>
+              <div class="m-card xls" style="background:var(--l-surface);border-color:var(--l-line);"><div class="m-ico">📝</div><div class="m-val" style="color:var(--xls);">3 saved</div><div class="m-lbl" style="color:var(--l-ink3);">Notes</div></div>
+            </div>
+            <div class="search-row"><div class="search-field" style="background:var(--l-surface);border-color:var(--l-line);color:var(--l-ink3);"><span class="search-field-icon">🔍</span><span>Search files…</span></div><div class="scan-fab">📷</div></div>
+            <div class="chips-row"><span class="chip on">📂 All</span><span class="chip" style="background:var(--l-surface);border-color:var(--l-line);color:var(--l-ink2);">📕 PDF</span><span class="chip" style="background:var(--l-surface);border-color:var(--l-line);color:var(--l-ink2);">📘 Word</span></div>
+            <div class="list-hd"><span class="list-hd-t" style="color:var(--l-ink);">🛠 Tools</span><span class="list-hd-a">All tools →</span></div>
+            <div class="tool-group" style="background:var(--l-surface);border-color:var(--l-line);">
+              <div class="tool-row-inner" style="border-color:var(--l-canvas);">
+                <div class="tool-cell" style="border-color:var(--l-canvas);"><div class="type-mark" style="background:rgba(209,87,75,.1)">📷</div><div><div class="tc-n" style="color:var(--l-ink);">Scan Doc</div><div class="tc-s" style="color:var(--l-ink3);">Camera to PDF</div></div></div>
+                <div class="tool-cell" style="border-color:transparent;"><div class="type-mark" style="background:rgba(72,168,126,.1)">📝</div><div><div class="tc-n" style="color:var(--l-ink);">Note</div><div class="tc-s" style="color:var(--l-ink3);">Quick note</div></div></div>
+              </div>
+              <div class="tool-row-inner" style="border-color:var(--l-canvas);border-bottom:none;">
+                <div class="tool-cell" style="border-color:var(--l-canvas);"><div class="type-mark" style="background:rgba(209,87,75,.1)">🖼️</div><div><div class="tc-n" style="color:var(--l-ink);">Img → PDF</div><div class="tc-s" style="color:var(--l-ink3);">Batch convert</div></div></div>
+                <div class="tool-cell" style="border-color:transparent;"><div class="type-mark" style="background:rgba(91,134,216,.1)">🗜️</div><div><div class="tc-n" style="color:var(--l-ink);">Compress</div><div class="tc-s" style="color:var(--l-ink3);">Shrink PDF</div></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="bnav" style="background:var(--l-surface);border-color:var(--l-line);">
+            <div class="bni on" style="--on-color:var(--l-ink);"><div class="bni-ico">🏠</div><div class="bni-lbl" style="color:var(--l-ink);">Home</div></div>
+            <div class="bni"><div class="bni-ico">📝</div><div class="bni-lbl" style="color:var(--l-ink3);">Notes</div></div>
+            <div class="bni"><div class="bni-ico">📁</div><div class="bni-lbl" style="color:var(--l-ink3);">Files</div></div>
+            <div class="bni"><div class="bni-ico">✨</div><div class="bni-lbl" style="color:var(--l-ink3);">Tools</div></div>
+            <div class="bni"><div class="bni-ico">💼</div><div class="bni-lbl" style="color:var(--l-ink3);">History</div></div>
+            <div class="bni"><div class="bni-ico">⚙️</div><div class="bni-lbl" style="color:var(--l-ink3);">Settings</div></div>
+          </div>
+        </div>
+      </div>
+      <span class="phone-sub">Indigo · Light surface system</span>
+    </div>
+
+    <!-- LIGHT SETTINGS PINE -->
+    <div class="phone-wrap">
+      <span class="phone-label">Light · Settings (Pine)</span>
+      <div class="phone light">
+        <div class="phone-inner">
+          <div class="sb" style="background:var(--l-surface);border-bottom:1px solid var(--l-line);"><span class="sb-time" style="color:var(--l-ink2);">9:41</span></div>
+          <div class="ab" style="background:var(--l-surface);border-color:var(--l-line);">
+            <span class="ab-back" style="color:var(--l-ink2);">←</span>
+            <div class="ab-titles"><div class="ab-title" style="color:var(--l-ink);">Settings</div></div>
+          </div>
+          <div style="background:var(--l-canvas);flex:1;overflow-y:auto;padding-bottom:8px;">
+            <div class="stt-lbl" style="color:var(--l-ink3);">You</div>
+            <div class="stt-grp" style="background:var(--l-surface);border-color:var(--l-line);">
+              <div class="stt-row" style="border-color:var(--l-canvas);"><div class="stt-ico" style="background:rgba(47,90,168,.1)">👤</div><div class="stt-n" style="color:var(--l-ink);">Name</div><div class="stt-v" style="color:var(--l-ink3);">Ranesh</div><div class="chev" style="color:var(--l-line2);">›</div></div>
+              <div class="stt-row" style="border-color:transparent;"><div class="stt-ico" style="background:rgba(46,125,91,.1)">👑</div><div class="stt-n" style="color:var(--l-ink);">DocXpress Pro</div><div style="font-size:9px;font-weight:700;color:var(--pine);">Active</div><div class="chev" style="color:var(--l-line2);">›</div></div>
+            </div>
+            <div class="stt-lbl" style="color:var(--l-ink3);">Appearance</div>
+            <div class="stt-grp" style="background:var(--l-surface);border-color:var(--l-line);">
+              <div class="stt-row" style="border-color:var(--l-canvas);"><div class="stt-ico" style="background:rgba(46,125,91,.1)">🎨</div><div class="stt-n" style="color:var(--l-ink);">Colour Palette</div><div style="display:flex;align-items:center;gap:4px;"><div style="width:12px;height:12px;border-radius:50%;background:var(--pine);"></div><div class="stt-v" style="color:var(--l-ink3);">Pine</div></div><div class="chev" style="color:var(--l-line2);">›</div></div>
+              <div class="stt-row" style="border-color:transparent;"><div class="stt-ico" style="background:rgba(0,0,0,.06)">🌙</div><div class="stt-n" style="color:var(--l-ink);">Dark Mode</div><div style="width:30px;height:17px;background:var(--l-line2);border-radius:99px;position:relative;flex-shrink:0;"><div style="position:absolute;left:2px;top:2px;width:13px;height:13px;background:#fff;border-radius:50%;box-shadow:0 1px 4px rgba(0,0,0,.2);"></div></div></div>
+            </div>
+            <div class="stt-lbl" style="color:var(--l-ink3);">App</div>
+            <div class="stt-grp" style="background:var(--l-surface);border-color:var(--l-line);">
+              <div class="stt-row" style="border-color:var(--l-canvas);"><div class="stt-ico" style="background:rgba(46,125,91,.1)">🌐</div><div class="stt-n" style="color:var(--l-ink);">Language</div><div class="stt-v" style="color:var(--l-ink3);">English</div><div class="chev" style="color:var(--l-line2);">›</div></div>
+              <div class="stt-row" style="border-color:transparent;"><div class="stt-ico" style="background:rgba(179,55,44,.1)">💾</div><div class="stt-n" style="color:var(--l-ink);">Save Location</div><div class="stt-v" style="color:var(--l-ink3);">Documents</div><div class="chev" style="color:var(--l-line2);">›</div></div>
+            </div>
+            <div class="stt-lbl" style="color:var(--l-ink3);">About</div>
+            <div class="stt-grp" style="background:var(--l-surface);border-color:var(--l-line);">
+              <div class="stt-row" style="border-color:transparent;"><div class="stt-ico" style="background:rgba(91,134,216,.08)">ℹ️</div><div class="stt-n" style="color:var(--l-ink);">Version</div><div class="stt-v mono" style="color:var(--l-ink3);">1.0.8 (20)</div></div>
+            </div>
+          </div>
+          <div class="bnav" style="background:var(--l-surface);border-color:var(--l-line);">
+            <div class="bni"><div class="bni-ico">🏠</div><div class="bni-lbl" style="color:var(--l-ink3);">Home</div></div>
+            <div class="bni"><div class="bni-ico">📝</div><div class="bni-lbl" style="color:var(--l-ink3);">Notes</div></div>
+            <div class="bni"><div class="bni-ico">📁</div><div class="bni-lbl" style="color:var(--l-ink3);">Files</div></div>
+            <div class="bni"><div class="bni-ico">✨</div><div class="bni-lbl" style="color:var(--l-ink3);">Tools</div></div>
+            <div class="bni"><div class="bni-ico">💼</div><div class="bni-lbl" style="color:var(--l-ink3);">History</div></div>
+            <div class="bni on" style="--bni-on:#2E7D5B;"><div class="bni-ico">⚙️</div><div class="bni-lbl" style="color:var(--pine);font-weight:700;">Settings</div></div>
+          </div>
+        </div>
+      </div>
+      <span class="phone-sub">Pine theme · Light mode</span>
+    </div>
+
+    <!-- LIGHT PAYWALL CLAY -->
+    <div class="phone-wrap">
+      <span class="phone-label">Light · Paywall (Clay)</span>
+      <div class="phone light">
+        <div class="phone-inner" style="padding-top:0;">
+          <div style="flex:1;background:#FAFBFC;display:flex;flex-direction:column;overflow:hidden;">
+            <div class="pw-handle" style="background:var(--l-line2);"></div>
+            <div class="pw-hero">
+              <div class="pw-crown" style="background:linear-gradient(135deg,#FF6B6B,#B3372C);">👑</div>
+              <div class="pw-ttl" style="color:var(--l-ink);">Unlock DocXpress Pro</div>
+              <div class="pw-sub" style="color:var(--l-ink3);">Unlimited tools · Offline-first</div>
+            </div>
+            <div class="pw-feats">
+              <div class="pw-feat" style="color:var(--l-ink2);"><span class="pw-check">✓</span> Unlimited PDF tools</div>
+              <div class="pw-feat" style="color:var(--l-ink2);"><span class="pw-check">✓</span> Unlimited document scans</div>
+              <div class="pw-feat" style="color:var(--l-ink2);"><span class="pw-check">✓</span> Sign, annotate & protect PDFs</div>
+            </div>
+            <div class="pw-plans">
+              <div class="pw-plan" style="background:var(--l-surface);border-color:var(--l-line);">
+                <div class="pw-radio" style="border-color:var(--l-line2);"></div>
+                <div class="pw-pi"><div class="pw-pn" style="color:var(--l-ink);">Weekly</div><div class="pw-ps" style="color:var(--l-ink3);">5 days free trial</div></div>
+                <div class="pw-pr" style="color:var(--l-ink);">₹35</div>
+              </div>
+              <div class="pw-plan on" style="border-color:var(--clay);background:rgba(179,55,44,.05);">
+                <div class="pw-plan-badge" style="background:var(--clay);">BEST VALUE</div>
+                <div class="pw-radio on" style="border-color:var(--clay);background:var(--clay);"></div>
+                <div class="pw-pi"><div class="pw-pn" style="color:var(--l-ink);">Annual</div><div class="pw-ps" style="color:var(--l-ink3);">7 days free · ₹12.50/mo</div></div>
+                <div style="text-align:right;"><div class="pw-pr-old" style="color:var(--l-ink3);">₹300</div><div class="pw-pr" style="color:var(--l-ink);">₹150</div></div>
+              </div>
+            </div>
+            <div class="pw-cta" style="background:var(--clay);box-shadow:0 6px 20px rgba(179,55,44,.35);">🚀 Start 7-Day Free Trial</div>
+            <div class="pw-footer" style="color:var(--l-ink3);">Cancel anytime · Restore Purchase</div>
+          </div>
+        </div>
+      </div>
+      <span class="phone-sub">Clay red theme · Light paywall</span>
+    </div>
+
+  </div>
+</section>
+<div class="divider"></div>
+
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer-logo">
+    <div class="brand-mark">📄</div>
+    <span class="brand-name">Doc<span>Xpress</span></span>
+  </div>
+  <p class="footer-txt">
+    Full UI/UX Design System · 22+ Screens · Dark & Light · 6 Colour Themes<br/>
+    Built with the Instrument Design System · Inter typeface · Dynamic Island phones
+  </p>
+  <p class="footer-meta">com.ranesh.docxpress · v1.0.8 (Build 20)</p>
+</footer>
+
+
+<script>
+/* ─────────────────────────────────────────────────────────
+   PALETTE SWITCHER
+───────────────────────────────────────────────────────── */
+const palettes = {
+  indigo: { accent: '#2438B8', light: '#8E9BFF', wash: 'rgba(36,56,184,.12)' },
+  pine:   { accent: '#2E7D5B', light: '#48A87E', wash: 'rgba(46,125,91,.12)' },
+  clay:   { accent: '#B3372C', light: '#D1574B', wash: 'rgba(179,55,44,.12)' },
+  violet: { accent: '#6B5BB5', light: '#9187DA', wash: 'rgba(107,91,181,.12)' },
+  ochre:  { accent: '#B5702A', light: '#D89551', wash: 'rgba(181,112,42,.12)' },
+  slate:  { accent: '#4A5560', light: '#737C85', wash: 'rgba(74,85,96,.12)' },
+};
+
+let currentPalette = 'indigo';
+
+function setPalette(name) {
+  if (!palettes[name]) return;
+  currentPalette = name;
+  const p = palettes[name];
+  const root = document.documentElement;
+  root.style.setProperty('--accent', p.accent);
+  root.style.setProperty('--accent-light', p.light);
+  root.style.setProperty('--accent-wash', p.wash);
+
+  // Update pal buttons
+  document.querySelectorAll('.pal-btn').forEach(btn => {
+    btn.classList.remove('active');
+    btn.setAttribute('aria-pressed', 'false');
+  });
+  const active = document.getElementById('pal-' + name);
+  if (active) {
+    active.classList.add('active');
+    active.setAttribute('aria-pressed', 'true');
+  }
+
+  // Update nav tt-btns
+  document.querySelectorAll('.tt-btn').forEach(btn => btn.classList.remove('active'));
+}
+
+/* ─────────────────────────────────────────────────────────
+   ACTIVE NAV PILL ON SCROLL
+───────────────────────────────────────────────────────── */
+const sections = document.querySelectorAll('section[id]');
+const navPills = document.querySelectorAll('.topnav-pills .pill');
+
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const id = entry.target.id;
+      navPills.forEach(pill => {
+        pill.classList.toggle('active', pill.getAttribute('href') === '#' + id);
+      });
+    }
+  });
+}, { rootMargin: '-40% 0px -50% 0px' });
+
+sections.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>

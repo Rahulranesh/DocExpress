@@ -879,6 +879,7 @@ class AppSettings {
   final bool notificationsEnabled;
   final bool autoDeleteCompleted;
   final String storageLocation;
+  final String language;
 
   const AppSettings({
     this.themeMode = ThemeModeSetting.system,
@@ -888,7 +889,8 @@ class AppSettings {
     this.onboardingCompleted = false,
     this.notificationsEnabled = true,
     this.autoDeleteCompleted = false,
-    this.storageLocation = 'internal',
+    this.storageLocation = 'Documents',
+    this.language = 'English',
   });
 
   AppSettings copyWith({
@@ -900,6 +902,7 @@ class AppSettings {
     bool? notificationsEnabled,
     bool? autoDeleteCompleted,
     String? storageLocation,
+    String? language,
   }) {
     return AppSettings(
       themeMode: themeMode ?? this.themeMode,
@@ -910,6 +913,7 @@ class AppSettings {
       notificationsEnabled: notificationsEnabled ?? this.notificationsEnabled,
       autoDeleteCompleted: autoDeleteCompleted ?? this.autoDeleteCompleted,
       storageLocation: storageLocation ?? this.storageLocation,
+      language: language ?? this.language,
     );
   }
 }

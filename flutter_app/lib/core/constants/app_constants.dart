@@ -3,7 +3,7 @@ class AppConstants {
   AppConstants._();
 
   // App Info
-  static const String appName = 'DocXpress';
+  static const String appName = 'Docxpress';
   static const String appVersion = '1.0.0';
   static const String appBuildNumber = '1';
 
@@ -19,7 +19,7 @@ class AppConstants {
   static const String googleWebClientId = String.fromEnvironment(
     'GOOGLE_WEB_CLIENT_ID',
     defaultValue:
-      '978316310392-ei65rouno7j4tes279jc9j805qhpurg1.apps.googleusercontent.com',
+        '978316310392-ei65rouno7j4tes279jc9j805qhpurg1.apps.googleusercontent.com',
   );
   static const String googleIosClientId = String.fromEnvironment(
     'GOOGLE_IOS_CLIENT_ID',

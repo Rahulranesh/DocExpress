@@ -4,11 +4,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/localization/app_translations.dart';
 import '../../core/router/app_router.dart';
 import '../../core/theme/app_theme.dart';
 import '../../providers/providers.dart';
 import '../../providers/theme_provider.dart';
+import '../../providers/premium_provider.dart';
 import '../../widgets/common_widgets.dart';
+import '../../widgets/instrument_widgets.dart';
 
 class PdfMergeScreen extends ConsumerStatefulWidget {
   const PdfMergeScreen({super.key});
@@ -75,6 +78,9 @@ class _PdfMergeScreenState extends ConsumerState<PdfMergeScreen> {
       _showSnackBar('Please select at least 2 PDFs to merge', isSuccess: false);
       return;
     }
+
+    final allowed = context.checkAndEnforceUsage(ref, 'merge', onSuccess: () {});
+    if (!allowed) return;
 
     setState(() {
       _isProcessing = true;
@@ -270,24 +276,21 @@ class _PdfMergeScreenState extends ConsumerState<PdfMergeScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    ref.watch(colorPaletteProvider);
+    final ink2Color = isDark ? Tone.darkInk2 : Tone.ink2;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text(
-          'Merge PDFs',
-          style: TextStyle(fontWeight: FontWeight.bold),
-        ),
-        centerTitle: true,
-        leading: IconButton(
-          onPressed: () => context.pop(),
-          icon: const Icon(Icons.arrow_back_rounded),
-        ),
+      backgroundColor: isDark ? Tone.darkCanvas : Tone.canvas,
+      appBar: GrowwAppBar(
+        title: ref.tr('tool_merge'),
         actions: [
           if (_selectedPdfs.isNotEmpty)
             IconButton(
               onPressed: _showOutputNameDialog,
-              icon: const Icon(Icons.edit_rounded),
+              icon: Icon(
+                Icons.edit_outlined,
+                color: ink2Color,
+                size: 20,
+              ),
               tooltip: 'Output name',
             ),
         ],
@@ -306,14 +309,19 @@ class _PdfMergeScreenState extends ConsumerState<PdfMergeScreen> {
                 children: [
                   Text(
                     '${_selectedPdfs.length} PDF${_selectedPdfs.length > 1 ? 's' : ''} selected',
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w700,
+                      color: isDark ? Tone.darkInk3 : Tone.ink3,
                     ),
                   ),
                   TextButton.icon(
                     onPressed: _clearAll,
-                    icon: const Icon(Icons.clear_all_rounded, size: 18),
-                    label: const Text('Clear all'),
+                    icon: Icon(Icons.clear_all_rounded, size: 16, color: ink2Color),
+                    label: Text(
+                      'Clear all',
+                      style: TextStyle(fontSize: 12.5, color: ink2Color),
+                    ),
                   ),
                 ],
               ),
@@ -334,61 +342,50 @@ class _PdfMergeScreenState extends ConsumerState<PdfMergeScreen> {
   }
 
   Widget _buildInfoBanner(ThemeData theme, bool isDark) {
-    return Container(
-      margin: const EdgeInsets.all(16),
+    final inkColor = isDark ? Tone.darkInk : Tone.ink;
+    final ink2Color = isDark ? Tone.darkInk2 : Tone.ink2;
+
+    return Padding(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            theme.colorScheme.primary.withOpacity(0.1),
-            theme.colorScheme.primary.withOpacity(0.05),
-          ],
-        ),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: theme.colorScheme.primary.withOpacity(0.2),
-        ),
-      ),
-      child: Row(
+      child: ListGroup(
+        padding: const EdgeInsets.all(14),
         children: [
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: theme.colorScheme.primary.withOpacity(0.1),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Icon(
-              Icons.merge_rounded,
-              color: theme.colorScheme.primary,
-              size: 28,
-            ),
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Merge PDF Files',
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+          Row(
+            children: [
+              const TypeMark(
+                extension: 'pdf',
+                icon: Icons.merge_rounded,
+                colorOverride: Color(0xFFEF4444),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Merge PDF Files',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: inkColor,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      'Drag to reorder • Files merge in order shown',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: ink2Color,
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  'Drag to reorder • Files merge in order shown',
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: isDark
-                        ? AppTheme.darkTextSecondary
-                        : AppTheme.lightTextSecondary,
-                  ),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
         ],
       ),
-    ).animate().fadeIn(duration: 300.ms).slideY(begin: -0.1);
+    );
   }
 
   Widget _buildEmptyState(ThemeData theme, bool isDark) {

@@ -1,0 +1,7 @@
+app_identifier("com.ranesh.docxpress") # The bundle identifier of your app
+team_id("RNP22RKSN5") # Developer Portal Team ID
+
+# For App Store Connect API Key auth:
+# key_id "YOUR_KEY_ID"
+# issuer_id "YOUR_ISSUER_ID"
+# key_filepath "~/.private_keys/AuthKey_YOUR_KEY_ID.p8"

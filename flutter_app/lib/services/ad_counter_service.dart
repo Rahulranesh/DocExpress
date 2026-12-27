@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'analytics_service.dart';
 import 'interstitial_ad_manager.dart';
 
 class AdCounterService {
@@ -33,6 +34,7 @@ class AdCounterService {
       _actionCounter = 0;
       await prefs.setInt(_counterKey, 0);
       
+      AnalyticsService.instance.logAdImpression(adFormat: 'interstitial');
       _adManager.showAd(onAdDismissed: onAdDismissed);
     } else {
       onAdDismissed?.call();

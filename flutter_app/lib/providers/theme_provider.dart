@@ -8,7 +8,7 @@ import '../models/models.dart';
 
 /// Theme mode notifier - manages theme state
 class ThemeModeNotifier extends StateNotifier<ThemeMode> {
-  ThemeModeNotifier() : super(ThemeMode.light) {  // Changed from ThemeMode.system to ThemeMode.light
+  ThemeModeNotifier() : super(ThemeMode.light) {
     _loadThemeMode();
   }
 
@@ -16,11 +16,10 @@ class ThemeModeNotifier extends StateNotifier<ThemeMode> {
   Future<void> _loadThemeMode() async {
     try {
       final box = Hive.box('settings');
-      final index = box.get(AppConstants.themeKey, defaultValue: 0);  // Changed from 2 to 0 (light mode)
-      final themeSetting = ThemeModeSetting.values[index];
-      state = _themeSettingToThemeMode(themeSetting);
+      await box.put(AppConstants.themeKey, 0); // 0 = light
+      state = ThemeMode.light;
     } catch (e) {
-      state = ThemeMode.light;  // Changed from ThemeMode.system to ThemeMode.light
+      state = ThemeMode.light;
     }
   }
 
@@ -106,7 +105,7 @@ final brightnessProvider =
 
 /// Color palette notifier - manages color palette state
 class ColorPaletteNotifier extends StateNotifier<ColorPalette> {
-  ColorPaletteNotifier() : super(ColorPalette.ocean) {
+  ColorPaletteNotifier() : super(ColorPalette.indigo) {
     _loadPalette();
   }
 
@@ -116,13 +115,13 @@ class ColorPaletteNotifier extends StateNotifier<ColorPalette> {
   Future<void> _loadPalette() async {
     try {
       final box = Hive.box('settings');
-      const startupPalette = ColorPalette.ocean;
+      const startupPalette = ColorPalette.indigo;
       state = startupPalette;
       AppTheme.setPalette(startupPalette);
       await box.put(_paletteKey, startupPalette.index);
     } catch (e) {
-      state = ColorPalette.ocean;
-      AppTheme.setPalette(ColorPalette.ocean);
+      state = ColorPalette.indigo;
+      AppTheme.setPalette(ColorPalette.indigo);
     }
   }
 

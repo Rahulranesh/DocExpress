@@ -4,11 +4,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/localization/app_translations.dart';
 import '../../core/router/app_router.dart';
 import '../../core/theme/app_theme.dart';
 import '../../providers/providers.dart';
 import '../../providers/theme_provider.dart';
+import '../../providers/premium_provider.dart';
 import '../../widgets/common_widgets.dart';
+import '../../widgets/instrument_widgets.dart';
 import '../../services/ad_counter_service.dart';
 
 class ImageCompressScreen extends ConsumerStatefulWidget {
@@ -75,6 +78,9 @@ class _ImageCompressScreenState extends ConsumerState<ImageCompressScreen> {
       return;
     }
 
+    final allowed = context.checkAndEnforceUsage(ref, 'compress_img', onSuccess: () {});
+    if (!allowed) return;
+
     setState(() {
       _isProcessing = true;
       _progress = 0.0;
@@ -82,25 +88,22 @@ class _ImageCompressScreenState extends ConsumerState<ImageCompressScreen> {
 
     try {
       final compressionRepo = ref.read(compressionRepositoryProvider);
-      final totalSteps =
-          _selectedImages.length * 2; // Simulated steps for progress
+      final totalSteps = _selectedImages.length * 2;
       int currentStep = 0;
       String? lastJobId;
       int totalOriginalSize = 0;
       int totalCompressedSize = 0;
       int successCount = 0;
 
-      // Compress each image locally
       for (final image in _selectedImages) {
-        // Step 1: Compress the image directly using local processing
         final result = await compressionRepo.compressImage(
           filePath: image.path,
           quality: _quality,
           maxWidth: _resizeIfLarger ? _maxWidth : null,
           maxHeight: _resizeIfLarger ? _maxHeight : null,
         );
-        currentStep += 2; // Count as 2 steps (upload+compress combined)
-        lastJobId = result.outputPath; // Use output path as job reference
+        currentStep += 2;
+        lastJobId = result.outputPath;
 
         if (result.success) {
           successCount++;
@@ -120,7 +123,6 @@ class _ImageCompressScreenState extends ConsumerState<ImageCompressScreen> {
           _isProcessing = false;
         });
 
-        // Show success dialog with options
         final savings = totalOriginalSize - totalCompressedSize;
         final savingsPercent =
             totalOriginalSize > 0 ? (savings / totalOriginalSize * 100) : 0.0;
@@ -137,14 +139,10 @@ class _ImageCompressScreenState extends ConsumerState<ImageCompressScreen> {
 
         if (!mounted) return;
         
-        // Show interstitial ad after compression
         await AdCounterService().incrementAndShowAd();
 
         switch (result) {
           case 'view_job':
-            // For offline mode, open files screen instead
-            context.go(AppRoutes.files);
-            break;
           case 'history':
             context.go(AppRoutes.files);
             break;
@@ -173,9 +171,6 @@ class _ImageCompressScreenState extends ConsumerState<ImageCompressScreen> {
     if (error.toString().contains('timeout')) {
       return 'Request timed out. Please try again.';
     }
-    if (error.toString().contains('401')) {
-      return 'Session expired. Please login again.';
-    }
     return error
         .toString()
         .replaceAll('Exception: ', '')
@@ -187,9 +182,9 @@ class _ImageCompressScreenState extends ConsumerState<ImageCompressScreen> {
       SnackBar(
         content: Text(message),
         backgroundColor:
-            isSuccess ? AppTheme.successColor : AppTheme.errorColor,
+            isSuccess ? AppTheme.successColor : Tone.danger,
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
         margin: const EdgeInsets.all(16),
       ),
     );
@@ -232,24 +227,27 @@ class _ImageCompressScreenState extends ConsumerState<ImageCompressScreen> {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     ref.watch(colorPaletteProvider);
+    final ink2Color = isDark ? Tone.darkInk2 : Tone.ink2;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text(
-          'Compress Images',
-          style: TextStyle(fontWeight: FontWeight.bold),
-        ),
-        centerTitle: true,
-        leading: IconButton(
-          onPressed: () => context.pop(),
-          icon: const Icon(Icons.arrow_back_rounded),
-        ),
+      backgroundColor: isDark ? Tone.darkCanvas : Tone.canvas,
+      appBar: GrowwAppBar(
+        title: ref.tr('tool_compress_img'),
         actions: [
           if (_selectedImages.isNotEmpty && !_isProcessing)
-            TextButton.icon(
-              onPressed: _clearAllImages,
-              icon: const Icon(Icons.clear_all_rounded, size: 18),
-              label: const Text('Clear'),
+            GestureDetector(
+              onTap: _clearAllImages,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Text(
+                  'Clear',
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: Tone.danger,
+                  ),
+                ),
+              ),
             ),
         ],
       ),
@@ -262,6 +260,9 @@ class _ImageCompressScreenState extends ConsumerState<ImageCompressScreen> {
   }
 
   Widget _buildProcessingView(ThemeData theme, bool isDark) {
+    final inkColor = isDark ? Tone.darkInk : Tone.ink;
+    final ink2Color = isDark ? Tone.darkInk2 : Tone.ink2;
+
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
@@ -269,55 +270,46 @@ class _ImageCompressScreenState extends ConsumerState<ImageCompressScreen> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Container(
-              padding: const EdgeInsets.all(24),
+              padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: Colors.blue.withOpacity(0.1),
+                color: Tone.signal.withOpacity(0.08),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.compress_rounded,
-                size: 64,
-                color: Colors.blue,
+                size: 48,
+                color: Tone.signal,
               ),
             ).animate(onPlay: (c) => c.repeat()).scale(
                   begin: const Offset(1, 1),
-                  end: const Offset(0.9, 0.9),
+                  end: const Offset(0.92, 0.92),
                   duration: 800.ms,
                 ),
-            const SizedBox(height: 32),
+            const SizedBox(height: 24),
             Text(
               'Compressing...',
-              style: theme.textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.bold,
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+                color: inkColor,
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 6),
             Text(
               '${(_progress * 100).toInt()}% complete',
-              style: theme.textTheme.bodyLarge?.copyWith(
-                color: isDark
-                    ? AppTheme.darkTextSecondary
-                    : AppTheme.lightTextSecondary,
+              style: TextStyle(
+                fontSize: 13,
+                color: ink2Color,
               ),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 20),
             SizedBox(
-              width: 200,
+              width: 180,
               child: LinearProgressIndicator(
                 value: _progress,
-                backgroundColor:
-                    isDark ? AppTheme.darkDivider : AppTheme.lightDivider,
+                backgroundColor: isDark ? Tone.darkLine : Tone.line,
+                color: Tone.signal,
                 borderRadius: BorderRadius.circular(4),
-                color: Colors.blue,
-              ),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              '${(_progress * _selectedImages.length).ceil()} of ${_selectedImages.length} images',
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: isDark
-                    ? AppTheme.darkTextSecondary
-                    : AppTheme.lightTextSecondary,
               ),
             ),
           ],
@@ -327,94 +319,75 @@ class _ImageCompressScreenState extends ConsumerState<ImageCompressScreen> {
   }
 
   Widget _buildMainContent(ThemeData theme, bool isDark) {
+    final inkColor = isDark ? Tone.darkInk : Tone.ink;
+    final ink2Color = isDark ? Tone.darkInk2 : Tone.ink2;
+
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Info card
-          _buildInfoCard(theme, isDark),
-          const SizedBox(height: 24),
+          // Info banner
+          ListGroup(
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(14),
+                child: Row(
+                  children: [
+                    const TypeMark(extension: 'png', isDense: false),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Image Compressor',
+                            style: TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w600,
+                              color: inkColor,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            'Reduce file size while preserving high visual quality.',
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              color: ink2Color,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
 
           // File selection area
           _buildFileSelectionArea(theme, isDark),
-          const SizedBox(height: 24),
+          const SizedBox(height: 16),
 
-          // Compression options (only show if files selected)
+          // Compression options
           if (_selectedImages.isNotEmpty) ...[
             _buildCompressionLevelSelector(theme, isDark),
-            const SizedBox(height: 24),
+            const SizedBox(height: 16),
             _buildQualitySlider(theme, isDark),
-            const SizedBox(height: 24),
+            const SizedBox(height: 16),
             _buildAdvancedOptions(theme, isDark),
-            const SizedBox(height: 24),
+            const SizedBox(height: 16),
             _buildEstimation(theme, isDark),
           ],
-
-          const SizedBox(height: 100),
         ],
       ),
     );
   }
 
-  Widget _buildInfoCard(ThemeData theme, bool isDark) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            Colors.blue.withOpacity(0.1),
-            Colors.blue.withOpacity(0.05),
-          ],
-        ),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: Colors.blue.withOpacity(0.2),
-        ),
-      ),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: Colors.blue.withOpacity(0.1),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: const Icon(
-              Icons.photo_size_select_small_rounded,
-              color: Colors.blue,
-              size: 28,
-            ),
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Image Compression',
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  'Reduce file size while maintaining visual quality',
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: isDark
-                        ? AppTheme.darkTextSecondary
-                        : AppTheme.lightTextSecondary,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    ).animate().fadeIn(duration: 300.ms).slideY(begin: -0.1);
-  }
-
   Widget _buildFileSelectionArea(ThemeData theme, bool isDark) {
+    final inkColor = isDark ? Tone.darkInk : Tone.ink;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -423,21 +396,24 @@ class _ImageCompressScreenState extends ConsumerState<ImageCompressScreen> {
           children: [
             Text(
               'Select Images',
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.bold,
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: inkColor,
               ),
             ),
             if (_selectedImages.isNotEmpty)
               Text(
                 '${_selectedImages.length} selected',
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.primary,
+                style: TextStyle(
+                  fontSize: 12.5,
                   fontWeight: FontWeight.w600,
+                  color: Tone.signal,
                 ),
               ),
           ],
-        ).animate().fadeIn(delay: 100.ms, duration: 300.ms),
-        const SizedBox(height: 12),
+        ),
+        const SizedBox(height: 8),
         if (_selectedImages.isEmpty)
           _buildDropZone(theme, isDark)
         else
@@ -447,158 +423,139 @@ class _ImageCompressScreenState extends ConsumerState<ImageCompressScreen> {
   }
 
   Widget _buildDropZone(ThemeData theme, bool isDark) {
+    final surfaceColor = isDark ? Tone.darkSurface : Tone.surface;
+    final lineStrong = isDark ? Tone.darkLineStrong : Tone.lineStrong;
+    final inkColor = isDark ? Tone.darkInk : Tone.ink;
+    final ink2Color = isDark ? Tone.darkInk2 : Tone.ink2;
+
     return GestureDetector(
       onTap: _pickImages,
       child: Container(
         width: double.infinity,
-        padding: const EdgeInsets.all(32),
+        padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 20),
         decoration: BoxDecoration(
-          color: isDark ? AppTheme.darkSurface : AppTheme.lightBackground,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: Colors.blue.withOpacity(0.3),
-            width: 2,
-            strokeAlign: BorderSide.strokeAlignInside,
-          ),
+          color: surfaceColor,
+          borderRadius: BorderRadius.circular(kRadius),
+          border: Border.all(color: lineStrong, width: 1.0),
         ),
         child: Column(
           children: [
             Container(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: Colors.blue.withOpacity(0.1),
+                color: Tone.signal.withOpacity(0.08),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.add_photo_alternate_rounded,
-                size: 48,
-                color: Colors.blue,
+                size: 36,
+                color: Tone.signal,
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 12),
             Text(
               'Tap to select images',
-              style: theme.textTheme.titleMedium?.copyWith(
+              style: TextStyle(
+                fontSize: 14,
                 fontWeight: FontWeight.w600,
+                color: inkColor,
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 4),
             Text(
               'Supports JPG, PNG, WebP, GIF',
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: isDark
-                    ? AppTheme.darkTextSecondary
-                    : AppTheme.lightTextSecondary,
+              style: TextStyle(
+                fontSize: 12,
+                color: ink2Color,
               ),
             ),
           ],
         ),
       ),
-    ).animate().fadeIn(delay: 200.ms, duration: 300.ms);
+    );
   }
 
   Widget _buildImageList(ThemeData theme, bool isDark) {
-    final totalSize = _selectedImages.fold<int>(0, (sum, f) => sum + f.size);
+    final inkColor = isDark ? Tone.darkInk : Tone.ink;
+    final ink2Color = isDark ? Tone.darkInk2 : Tone.ink2;
 
     return Column(
       children: [
-        // Total size info
-        Container(
-          padding: const EdgeInsets.all(12),
-          margin: const EdgeInsets.only(bottom: 12),
-          decoration: BoxDecoration(
-            color: isDark ? AppTheme.darkSurface : AppTheme.lightBackground,
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                Icons.storage_rounded,
-                size: 18,
-                color: isDark
-                    ? AppTheme.darkTextSecondary
-                    : AppTheme.lightTextSecondary,
+        ListGroup(
+          children: _selectedImages.asMap().entries.map((entry) {
+            final index = entry.key;
+            final image = entry.value;
+            final ext = image.name.contains('.') ? image.name.split('.').last : 'img';
+            return Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              child: Row(
+                children: [
+                  TypeMark(extension: ext, isDense: true),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          image.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w500,
+                            color: inkColor,
+                          ),
+                        ),
+                        Text(
+                          _formatFileSize(image.size),
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            color: ink2Color,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  GestureDetector(
+                    onTap: () => _removeImage(index),
+                    child: Icon(
+                      Icons.close_rounded,
+                      size: 18,
+                      color: ink2Color,
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(width: 8),
-              Text(
-                'Total size: ${_formatFileSize(totalSize)}',
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ],
-          ),
+            );
+          }).toList(),
         ),
-
-        // Image list
-        Container(
-          constraints: const BoxConstraints(maxHeight: 200),
-          decoration: BoxDecoration(
-            color: isDark ? AppTheme.darkSurface : AppTheme.lightSurface,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: isDark ? AppTheme.darkDivider : AppTheme.lightDivider,
+        const SizedBox(height: 8),
+        GestureDetector(
+          onTap: _pickImages,
+          child: Container(
+            height: 40,
+            decoration: BoxDecoration(
+              color: isDark ? Tone.darkSurface : Tone.surface,
+              borderRadius: BorderRadius.circular(kRadius),
+              border: Border.all(
+                color: isDark ? Tone.darkLineStrong : Tone.lineStrong,
+              ),
             ),
-          ),
-          child: ListView.separated(
-            shrinkWrap: true,
-            itemCount: _selectedImages.length,
-            separatorBuilder: (_, __) => Divider(
-              height: 1,
-              color: isDark ? AppTheme.darkDivider : AppTheme.lightDivider,
-            ),
-            itemBuilder: (context, index) {
-              final image = _selectedImages[index];
-              return ListTile(
-                leading: Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: Colors.blue.withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: const Icon(
-                    Icons.image_rounded,
-                    color: Colors.blue,
+            alignment: Alignment.center,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(Icons.add_rounded, size: 16, color: inkColor),
+                const SizedBox(width: 6),
+                Text(
+                  'Add More Images',
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: inkColor,
                   ),
                 ),
-                title: Text(
-                  image.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontWeight: FontWeight.w500),
-                ),
-                subtitle: Text(
-                  _formatFileSize(image.size),
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: isDark
-                        ? AppTheme.darkTextSecondary
-                        : AppTheme.lightTextSecondary,
-                  ),
-                ),
-                trailing: IconButton(
-                  onPressed: () => _removeImage(index),
-                  icon: const Icon(
-                    Icons.close_rounded,
-                    color: AppTheme.errorColor,
-                  ),
-                ),
-              );
-            },
-          ),
-        ).animate().fadeIn(delay: 200.ms, duration: 300.ms),
-
-        const SizedBox(height: 12),
-
-        // Add more button
-        OutlinedButton.icon(
-          onPressed: _pickImages,
-          icon: const Icon(Icons.add_rounded),
-          label: const Text('Add More Images'),
-          style: OutlinedButton.styleFrom(
-            minimumSize: const Size(double.infinity, 48),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
+              ],
             ),
           ),
         ),
@@ -607,393 +564,226 @@ class _ImageCompressScreenState extends ConsumerState<ImageCompressScreen> {
   }
 
   Widget _buildCompressionLevelSelector(ThemeData theme, bool isDark) {
+    final inkColor = isDark ? Tone.darkInk : Tone.ink;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           'Compression Level',
-          style: theme.textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.bold,
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            color: inkColor,
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 8),
         Row(
           children: [
             Expanded(
-              child: _CompressionLevelOption(
-                title: 'Low',
-                description: 'Best quality',
-                icon: Icons.high_quality_rounded,
+              child: InstrumentChip(
+                label: 'Low',
                 isSelected: _compressionLevel == 'low',
                 onTap: () => _setCompressionLevel('low'),
-                isDark: isDark,
-                color: Colors.green,
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: 8),
             Expanded(
-              child: _CompressionLevelOption(
-                title: 'Medium',
-                description: 'Balanced',
-                icon: Icons.tune_rounded,
+              child: InstrumentChip(
+                label: 'Medium',
                 isSelected: _compressionLevel == 'medium',
                 onTap: () => _setCompressionLevel('medium'),
-                isDark: isDark,
-                color: Colors.orange,
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: 8),
             Expanded(
-              child: _CompressionLevelOption(
-                title: 'High',
-                description: 'Smallest size',
-                icon: Icons.compress_rounded,
+              child: InstrumentChip(
+                label: 'High',
                 isSelected: _compressionLevel == 'high',
                 onTap: () => _setCompressionLevel('high'),
-                isDark: isDark,
-                color: Colors.red,
               ),
             ),
           ],
         ),
       ],
-    ).animate().fadeIn(delay: 300.ms, duration: 300.ms);
+    );
   }
 
   Widget _buildQualitySlider(ThemeData theme, bool isDark) {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: isDark ? AppTheme.darkSurface : AppTheme.lightSurface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: isDark ? AppTheme.darkDivider : AppTheme.lightDivider,
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    final inkColor = isDark ? Tone.darkInk : Tone.ink;
+    final ink2Color = isDark ? Tone.darkInk2 : Tone.ink2;
+
+    return ListGroup(
+      children: [
+        Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                'Quality',
-                style: theme.textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                decoration: BoxDecoration(
-                  color: Colors.blue.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Text(
-                  '$_quality%',
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: Colors.blue,
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'Target Quality',
+                    style: TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w600,
+                      color: inkColor,
+                    ),
                   ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: Tone.signal.withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(3),
+                    ),
+                    child: Text(
+                      '$_quality%',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: Tone.signal,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              SliderTheme(
+                data: SliderTheme.of(context).copyWith(
+                  trackHeight: 4,
+                  thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 8),
+                  activeTrackColor: Tone.signal,
+                  inactiveTrackColor: isDark ? Tone.darkLine : Tone.line,
+                  thumbColor: Tone.signal,
                 ),
+                child: Slider(
+                  value: _quality.toDouble(),
+                  min: 10,
+                  max: 100,
+                  divisions: 18,
+                  onChanged: (value) {
+                    setState(() {
+                      _quality = value.toInt();
+                      if (_quality >= 80) _compressionLevel = 'low';
+                      else if (_quality >= 60) _compressionLevel = 'medium';
+                      else _compressionLevel = 'high';
+                    });
+                  },
+                ),
+              ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text('Smaller file', style: TextStyle(fontSize: 11, color: ink2Color)),
+                  Text('Better quality', style: TextStyle(fontSize: 11, color: ink2Color)),
+                ],
               ),
             ],
           ),
-          const SizedBox(height: 16),
-          SliderTheme(
-            data: SliderTheme.of(context).copyWith(
-              trackHeight: 8,
-              thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 12),
-              overlayShape: const RoundSliderOverlayShape(overlayRadius: 20),
-            ),
-            child: Slider(
-              value: _quality.toDouble(),
-              min: 10,
-              max: 100,
-              divisions: 18,
-              activeColor: Colors.blue,
-              onChanged: (value) {
-                setState(() {
-                  _quality = value.toInt();
-                  // Update compression level based on quality
-                  if (_quality >= 80) {
-                    _compressionLevel = 'low';
-                  } else if (_quality >= 60) {
-                    _compressionLevel = 'medium';
-                  } else {
-                    _compressionLevel = 'high';
-                  }
-                });
-              },
-            ),
-          ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'Smaller file',
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: isDark
-                      ? AppTheme.darkTextSecondary
-                      : AppTheme.lightTextSecondary,
-                ),
-              ),
-              Text(
-                'Better quality',
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: isDark
-                      ? AppTheme.darkTextSecondary
-                      : AppTheme.lightTextSecondary,
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    ).animate().fadeIn(delay: 350.ms, duration: 300.ms);
+        ),
+      ],
+    );
   }
 
   Widget _buildAdvancedOptions(ThemeData theme, bool isDark) {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: isDark ? AppTheme.darkSurface : AppTheme.lightSurface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: isDark ? AppTheme.darkDivider : AppTheme.lightDivider,
+    final inkColor = isDark ? Tone.darkInk : Tone.ink;
+
+    return ListGroup(
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SwitchListTile(
+                title: Text(
+                  'Preserve Metadata',
+                  style: TextStyle(fontSize: 13.5, color: inkColor, fontWeight: FontWeight.w500),
+                ),
+                subtitle: const Text('Keep EXIF & location data', style: TextStyle(fontSize: 11.5)),
+                value: _preserveMetadata,
+                activeColor: Tone.signal,
+                onChanged: (v) => setState(() => _preserveMetadata = v),
+                contentPadding: EdgeInsets.zero,
+              ),
+              SwitchListTile(
+                title: Text(
+                  'Resize if Larger',
+                  style: TextStyle(fontSize: 13.5, color: inkColor, fontWeight: FontWeight.w500),
+                ),
+                subtitle: Text('Max: ${_maxWidth}×$_maxHeight px', style: const TextStyle(fontSize: 11.5)),
+                value: _resizeIfLarger,
+                activeColor: Tone.signal,
+                onChanged: (v) => setState(() => _resizeIfLarger = v),
+                contentPadding: EdgeInsets.zero,
+              ),
+            ],
+          ),
         ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Advanced Options',
-            style: theme.textTheme.titleSmall?.copyWith(
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const SizedBox(height: 12),
-
-          // Preserve metadata
-          SwitchListTile(
-            title: const Text('Preserve Metadata'),
-            subtitle: const Text('Keep EXIF data, GPS info, etc.'),
-            value: _preserveMetadata,
-            onChanged: (value) {
-              setState(() {
-                _preserveMetadata = value;
-              });
-            },
-            contentPadding: EdgeInsets.zero,
-          ),
-
-          Divider(
-            color: isDark ? AppTheme.darkDivider : AppTheme.lightDivider,
-          ),
-
-          // Resize option
-          SwitchListTile(
-            title: const Text('Resize if Larger'),
-            subtitle: Text('Max: ${_maxWidth}x$_maxHeight px'),
-            value: _resizeIfLarger,
-            onChanged: (value) {
-              setState(() {
-                _resizeIfLarger = value;
-              });
-            },
-            contentPadding: EdgeInsets.zero,
-          ),
-
-          if (_resizeIfLarger) ...[
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: _ResizePreset(
-                    label: 'HD',
-                    value: '1280×720',
-                    isSelected: _maxWidth == 1280,
-                    onTap: () => setState(() {
-                      _maxWidth = 1280;
-                      _maxHeight = 720;
-                    }),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: _ResizePreset(
-                    label: 'Full HD',
-                    value: '1920×1080',
-                    isSelected: _maxWidth == 1920,
-                    onTap: () => setState(() {
-                      _maxWidth = 1920;
-                      _maxHeight = 1080;
-                    }),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: _ResizePreset(
-                    label: '4K',
-                    value: '3840×2160',
-                    isSelected: _maxWidth == 3840,
-                    onTap: () => setState(() {
-                      _maxWidth = 3840;
-                      _maxHeight = 2160;
-                    }),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ],
-      ),
-    ).animate().fadeIn(delay: 400.ms, duration: 300.ms);
+      ],
+    );
   }
 
   Widget _buildEstimation(ThemeData theme, bool isDark) {
-    final totalSize = _selectedImages.fold<int>(0, (sum, f) => sum + f.size);
     final estimatedSize = _estimateCompressedSize();
+    final totalSize = _selectedImages.fold<int>(0, (sum, f) => sum + f.size);
     final savings = totalSize - estimatedSize;
-    final savingsPercent = totalSize > 0 ? (savings / totalSize * 100) : 0;
+    final savingsPercent = totalSize > 0
+        ? ((savings / totalSize) * 100).toStringAsFixed(0)
+        : '0';
 
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            Colors.green.withOpacity(0.1),
-            Colors.green.withOpacity(0.05),
-          ],
-        ),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: Colors.green.withOpacity(0.3),
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
+    final inkColor = isDark ? Tone.darkInk : Tone.ink;
+
+    return ListGroup(
+      children: [
+        Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Icon(
-                Icons.analytics_rounded,
-                color: Colors.green,
-                size: 20,
-              ),
-              const SizedBox(width: 8),
               Text(
-                'Estimated Results (Preview Only)',
-                style: theme.textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.bold,
+                'Estimated Savings',
+                style: TextStyle(
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w600,
+                  color: inkColor,
                 ),
               ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          Text(
-            'Actual saved size can vary slightly on device.',
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: isDark
-                  ? AppTheme.darkTextSecondary
-                  : AppTheme.lightTextSecondary,
-            ),
-          ),
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Original',
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: isDark
-                            ? AppTheme.darkTextSecondary
-                            : AppTheme.lightTextSecondary,
-                      ),
-                    ),
-                    Text(
-                      _formatFileSize(totalSize),
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const Icon(
-                Icons.arrow_forward_rounded,
-                color: Colors.green,
-              ),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Text(
-                      'Compressed',
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: isDark
-                            ? AppTheme.darkTextSecondary
-                            : AppTheme.lightTextSecondary,
-                      ),
-                    ),
-                    Text(
-                      '~${_formatFileSize(estimatedSize)}',
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: Colors.green,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            decoration: BoxDecoration(
-              color: Colors.green.withOpacity(0.2),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(
-                  Icons.savings_rounded,
-                  color: Colors.green,
-                  size: 18,
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  'Save ~${_formatFileSize(savings)} (${savingsPercent.toStringAsFixed(0)}%)',
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: Colors.green,
+              const SizedBox(height: 8),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'Original: ${_formatFileSize(totalSize)}',
+                    style: TextStyle(fontSize: 12.5, color: isDark ? Tone.darkInk2 : Tone.ink2),
                   ),
-                ),
-              ],
-            ),
+                  Text(
+                    'Est: ${_formatFileSize(estimatedSize)} ($savingsPercent% saved)',
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w600,
+                      color: Tone.signal,
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ),
-        ],
-      ),
-    ).animate().fadeIn(delay: 450.ms, duration: 300.ms);
+        ),
+      ],
+    );
   }
 
   Widget _buildBottomBar(ThemeData theme, bool isDark) {
+    final surfaceColor = isDark ? Tone.darkSurface : Tone.surface;
+    final dividerColor = isDark ? Tone.darkLine : Tone.line;
+
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: isDark ? AppTheme.darkSurface : AppTheme.lightSurface,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 10,
-            offset: const Offset(0, -5),
-          ),
-        ],
+        color: surfaceColor,
+        border: Border(top: BorderSide(color: dividerColor, width: 1.0)),
       ),
       child: SafeArea(
         child: PrimaryButton(
@@ -1002,7 +792,7 @@ class _ImageCompressScreenState extends ConsumerState<ImageCompressScreen> {
           onPressed: _selectedImages.isNotEmpty ? _compressImages : null,
         ),
       ),
-    ).animate().slideY(begin: 1, duration: 300.ms);
+    );
   }
 }
 
@@ -1011,111 +801,9 @@ class _ImageFile {
   final String name;
   final int size;
 
-  const _ImageFile({
+  _ImageFile({
     required this.path,
     required this.name,
     required this.size,
   });
-}
-
-class _ResizePreset extends StatelessWidget {
-  final String label;
-  final String value;
-  final bool isSelected;
-  final VoidCallback? onTap;
-
-  const _ResizePreset({
-    required this.label,
-    required this.value,
-    this.isSelected = false,
-    this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.all(8),
-        decoration: BoxDecoration(
-          border: Border.all(
-            color: isSelected ? Colors.blue : Colors.grey.withOpacity(0.3),
-            width: isSelected ? 2 : 1,
-          ),
-          borderRadius: BorderRadius.circular(6),
-          color: isSelected ? Colors.blue.withOpacity(0.1) : Colors.transparent,
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(label,
-                style: Theme.of(context)
-                    .textTheme
-                    .labelSmall
-                    ?.copyWith(fontWeight: FontWeight.bold)),
-            const SizedBox(height: 2),
-            Text(value, style: Theme.of(context).textTheme.bodySmall),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _CompressionLevelOption extends StatelessWidget {
-  final String title;
-  final String description;
-  final IconData? icon;
-  final bool isSelected;
-  final VoidCallback? onTap;
-  final bool isDark;
-  final Color? color;
-
-  const _CompressionLevelOption({
-    required this.title,
-    required this.description,
-    this.icon,
-    this.isSelected = false,
-    this.onTap,
-    this.isDark = false,
-    this.color,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          border: Border.all(
-            color: isSelected
-                ? (color ?? Colors.blue)
-                : Colors.grey.withOpacity(0.3),
-            width: isSelected ? 2 : 1,
-          ),
-          borderRadius: BorderRadius.circular(8),
-          color: isSelected
-              ? (color ?? Colors.blue).withOpacity(0.1)
-              : Colors.transparent,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (icon != null) ...[
-              Icon(icon, color: color, size: 24),
-              const SizedBox(height: 8),
-            ],
-            Text(title,
-                style: Theme.of(context)
-                    .textTheme
-                    .titleSmall
-                    ?.copyWith(fontWeight: FontWeight.bold)),
-            const SizedBox(height: 4),
-            Text(description, style: Theme.of(context).textTheme.bodySmall),
-          ],
-        ),
-      ),
-    );
-  }
 }

@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -133,14 +134,36 @@ class AuthState {
     );
   }
 
-  factory AuthState.initial() => const AuthState();
-  factory AuthState.loading() => const AuthState(isLoading: true);
+  static final _defaultUser = User(
+    id: 'local_user',
+    name: 'User',
+    email: 'user@docxpress.app',
+    createdAt: DateTime.now(),
+    updatedAt: DateTime.now(),
+  );
+
+  factory AuthState.initial() => AuthState(
+        user: _defaultUser,
+        isAuthenticated: true,
+      );
+  factory AuthState.loading() => AuthState(
+        user: _defaultUser,
+        isAuthenticated: true,
+        isLoading: false,
+      );
   factory AuthState.authenticated(User user) => AuthState(
         user: user,
         isAuthenticated: true,
       );
-  factory AuthState.unauthenticated() => const AuthState();
-  factory AuthState.error(String message) => AuthState(error: message);
+  factory AuthState.unauthenticated() => AuthState(
+        user: _defaultUser,
+        isAuthenticated: true,
+      );
+  factory AuthState.error(String message) => AuthState(
+        user: _defaultUser,
+        isAuthenticated: true,
+        error: message,
+      );
 }
 
 /// Auth state notifier (MongoDB backend)
@@ -151,31 +174,7 @@ class AuthStateNotifier extends StateNotifier<AuthState> {
 
   /// Initialize auth state - check for existing user
   Future<void> initialize() async {
-    try {
-      final hasSession = await _authRepository.isLoggedIn();
-      if (!hasSession) {
-        debugPrint('ℹ️ [AUTH] No existing session token found');
-        state = AuthState.unauthenticated();
-        return;
-      }
-
-      debugPrint('🔐 [AUTH] Loading cached user...');
-      final cachedUser = await _authRepository.getStoredUser();
-
-      if (cachedUser != null) {
-        debugPrint('✅ [AUTH] Cached user found: ${cachedUser.email}');
-        state = AuthState.authenticated(cachedUser);
-
-        // Refresh in the background without blocking startup.
-        unawaited(refreshUser());
-      } else {
-        debugPrint('ℹ️ [AUTH] Token exists but no cached user found');
-        state = AuthState.unauthenticated();
-      }
-    } catch (e) {
-      debugPrint('ℹ️ [AUTH] Not authenticated or error: $e');
-      state = AuthState.unauthenticated();
-    }
+    state = AuthState.authenticated(AuthState._defaultUser);
   }
 
   /// Login
@@ -283,6 +282,13 @@ class AuthStateNotifier extends StateNotifier<AuthState> {
       await _authRepository.logout();
     } catch (_) {}
     state = AuthState.unauthenticated();
+  }
+
+  /// Update user name locally
+  Future<void> updateName(String name) async {
+    final currentUser = state.user ?? AuthState._defaultUser;
+    final updatedUser = currentUser.copyWith(name: name);
+    state = AuthState.authenticated(updatedUser);
   }
 
   /// Refresh user data from backend
@@ -713,10 +719,20 @@ class FilesListNotifier extends StateNotifier<FilesListState> {
     state = state.copyWith(isUploading: true, uploadProgress: 0);
 
     try {
+      final File fileObj = file is File
+          ? file
+          : (file is String ? File(file) : File(file.path.toString()));
+
+      if (!await fileObj.exists()) {
+        throw Exception('File does not exist at path: ${fileObj.path}');
+      }
+
       final result = await _repository.uploadFile(
-        file,
+        fileObj,
         onProgress: (sent, total) {
-          state = state.copyWith(uploadProgress: sent / total);
+          if (total > 0) {
+            state = state.copyWith(uploadProgress: sent / total);
+          }
         },
       );
 
@@ -728,6 +744,7 @@ class FilesListNotifier extends StateNotifier<FilesListState> {
 
       return result;
     } catch (e) {
+      debugPrint('❌ Error uploading file: $e');
       state = state.copyWith(
         isUploading: false,
         uploadProgress: 0,
@@ -1124,9 +1141,14 @@ class AppSettingsNotifier extends StateNotifier<AppSettings> {
     state = state.copyWith(defaultImageQuality: quality);
   }
 
-  Future<void> setStorageLocation(String location) async {
+  Future<void> updateStorageLocation(String location) async {
     await _storageService.saveStorageLocation(location);
     state = state.copyWith(storageLocation: location);
+  }
+
+  Future<void> setLanguage(String language) async {
+    await _storageService.saveLanguage(language);
+    state = state.copyWith(language: language);
   }
 }
 

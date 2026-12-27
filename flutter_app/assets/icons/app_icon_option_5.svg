@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background -->
+  <rect width="512" height="512" fill="#00897B"/>
+  
+  <!-- Document -->
+  <rect x="96" y="66" width="320" height="380" rx="24" fill="white"/>
+  
+  <!-- Top bar -->
+  <rect x="96" y="66" width="320" height="60" rx="24" fill="#00897B"/>
+  <rect x="96" y="102" width="320" height="24" fill="#00897B"/>
+  
+  <!-- Document lines -->
+  <rect x="136" y="166" width="240" height="16" rx="8" fill="#00897B" opacity="0.3"/>
+  <rect x="136" y="206" width="240" height="16" rx="8" fill="#00897B" opacity="0.3"/>
+  <rect x="136" y="246" width="200" height="16" rx="8" fill="#00897B" opacity="0.3"/>
+  
+  <!-- Check mark circle -->
+  <circle cx="346" cy="376" r="40" fill="#00897B"/>
+  
+  <!-- Check mark -->
+  <path d="M 330 376 L 340 386 L 362 364" 
+        stroke="white" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+</svg>

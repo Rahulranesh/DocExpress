@@ -16,15 +16,18 @@ class OfflineFilesRepository {
 
   /// Save a file locally (replaces upload)
   Future<FileModel> uploadFile(
-    File file, {
+    dynamic fileInput, {
     void Function(int sent, int total)? onProgress,
     String? category,
   }) async {
+    final File file = fileInput is File
+        ? fileInput
+        : (fileInput is String ? File(fileInput) : File(fileInput.path.toString()));
     debugPrint(
         '📁 [LOCAL STORAGE] Files: Saving file to local storage - ${file.path}');
+    final size = await file.length();
     // Simulate progress callback
     if (onProgress != null) {
-      final size = await file.length();
       onProgress(0, size);
       onProgress(size ~/ 2, size);
     }
@@ -33,7 +36,6 @@ class OfflineFilesRepository {
     debugPrint('✅ [LOCAL STORAGE] Files: File saved with ID: ${localFile.id}');
 
     if (onProgress != null) {
-      final size = await file.length();
       onProgress(size, size);
     }
 

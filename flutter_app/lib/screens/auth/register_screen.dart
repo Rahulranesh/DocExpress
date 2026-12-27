@@ -39,10 +39,10 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     setState(() {
       _serverWakingUp = true;
     });
-    
+
     debugPrint('🚀 [REGISTER] Waking up auth server in background...');
     await ServerWakeupService().wakeUpAuthServerOnly();
-    
+
     if (mounted) {
       setState(() {
         _serverWakingUp = false;
@@ -64,7 +64,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     setState(() {
       _formSubmitted = true; // Mark form as submitted
     });
-    
+
     if (!_formKey.currentState!.validate()) return;
 
     // Clear any previous error
@@ -82,7 +82,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       debugPrint('🔐 [REGISTER] Registration successful, navigating to home');
       context.go(AppRoutes.home);
     } else if (!success && mounted) {
-      debugPrint('🔐 [REGISTER] Registration failed, checking auth state for error');
+      debugPrint(
+          '🔐 [REGISTER] Registration failed, checking auth state for error');
       // The error is now in authState.error and will be displayed via the listener
     }
   }
@@ -98,16 +99,18 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     // Show error snackbar if there's an error
     ref.listen<AuthState>(authStateProvider, (previous, next) {
       if (next.error != null && next.error != previous?.error) {
-        debugPrint('🔴 [REGISTER] Error state listener triggered: ${next.error}');
+        debugPrint(
+            '🔴 [REGISTER] Error state listener triggered: ${next.error}');
         debugPrint('🔴 [REGISTER] Previous error: ${previous?.error}');
-        
+
         // Dismiss any existing snackbars first
         ScaffoldMessenger.of(context).clearSnackBars();
-        
+
         // Ensure we have a valid error message
         final errorMessage = next.error ?? 'An error occurred';
-        debugPrint('🔴 [REGISTER] Showing SnackBar with message: $errorMessage');
-        
+        debugPrint(
+            '🔴 [REGISTER] Showing SnackBar with message: $errorMessage');
+
         // Show enhanced error snackbar
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -130,7 +133,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             ),
             backgroundColor: AppTheme.errorColor,
             behavior: SnackBarBehavior.floating,
-            duration: const Duration(seconds: 6), // Extended duration for longer messages
+            duration: const Duration(
+                seconds: 6), // Extended duration for longer messages
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(8),
             ),
@@ -155,7 +159,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             padding: const EdgeInsets.all(24),
             child: Form(
               key: _formKey,
-              autovalidateMode: AutovalidateMode.disabled, // Don't validate until submit
+              autovalidateMode:
+                  AutovalidateMode.disabled, // Don't validate until submit
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -179,7 +184,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   ).animate().fadeIn(delay: 100.ms, duration: 500.ms),
                   const SizedBox(height: 8),
                   Text(
-                    'Sign up to get started with DocXpress',
+                    'Sign up to get started with Docxpress',
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: isDark
                           ? AppTheme.darkTextSecondary
@@ -262,16 +267,19 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       ),
 
                   // Show inline error if email-related AND form has been submitted
-                  if (_formSubmitted && 
-                      authState.error != null && 
+                  if (_formSubmitted &&
+                      authState.error != null &&
                       (authState.error!.toLowerCase().contains('email') ||
-                       authState.error!.toLowerCase().contains('registered')))
+                          authState.error!
+                              .toLowerCase()
+                              .contains('registered')))
                     Padding(
                       padding: const EdgeInsets.only(top: 8),
                       child: Row(
                         children: [
-                          const Icon(Icons.info, 
-                            size: 16, 
+                          const Icon(
+                            Icons.info,
+                            size: 16,
                             color: Colors.red,
                           ),
                           const SizedBox(width: 6),
@@ -397,7 +405,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                         begin: 0.2,
                         duration: 500.ms,
                       ),
-                  
+
                   // Server status indicator (only show while waking up)
                   if (_serverWakingUp)
                     Padding(

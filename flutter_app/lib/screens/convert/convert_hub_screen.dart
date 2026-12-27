@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/localization/app_translations.dart';
 import '../../core/router/app_router.dart';
 import '../../core/theme/app_theme.dart';
 import '../../providers/theme_provider.dart';
+import '../../widgets/instrument_widgets.dart';
 
 class ConvertHubScreen extends ConsumerStatefulWidget {
   const ConvertHubScreen({super.key});
@@ -29,26 +30,51 @@ class _ConvertHubScreenState extends ConsumerState<ConvertHubScreen> {
     final isDark = theme.brightness == Brightness.dark;
     ref.watch(colorPaletteProvider);
 
+    final inkColor  = isDark ? Tone.darkInk : Tone.ink;
+    final ink3Color = isDark ? Tone.darkInk3 : Tone.ink3;
+
     return Scaffold(
       body: SafeArea(
         child: CustomScrollView(
           slivers: [
-            // Header
+            // App Bar Title
             SliverToBoxAdapter(
-              child: _buildHeader(theme, isDark),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(kGutter, 16, kGutter, 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      ref.tr('tools'),
+                      style: TextStyle(
+                        fontSize: 27,
+                        height: 30 / 27,
+                        letterSpacing: -0.81,
+                        fontWeight: FontWeight.w600,
+                        color: inkColor,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    InstrumentSearchBar(
+                      controller: _searchController,
+                      hintText: ref.tr('search_tools_hint'),
+                      onChanged: (val) {
+                        setState(() {
+                          _searchQuery = val.toLowerCase();
+                        });
+                      },
+                    ),
+                  ],
+                ),
+              ),
             ),
 
-            // Search bar
-            SliverToBoxAdapter(
-              child: _buildSearchBar(theme, isDark),
-            ),
-
-            // Content
+            // Categories & Tools List Groups
             SliverPadding(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 100),
+              padding: const EdgeInsets.fromLTRB(kGutter, 8, kGutter, 80),
               sliver: SliverList(
                 delegate: SliverChildListDelegate(
-                  _buildCategories(theme, isDark),
+                  _buildToolCategories(context, isDark, inkColor, ink3Color),
                 ),
               ),
             ),
@@ -58,515 +84,176 @@ class _ConvertHubScreenState extends ConsumerState<ConvertHubScreen> {
     );
   }
 
-  Widget _buildHeader(ThemeData theme, bool isDark) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Convert',
-            style: theme.textTheme.headlineMedium?.copyWith(
-              fontWeight: FontWeight.bold,
-            ),
-          ).animate().fadeIn(duration: 300.ms).slideX(begin: -0.1),
-          const SizedBox(height: 4),
-          Text(
-            'Transform your files with powerful tools',
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: isDark
-                  ? AppTheme.darkTextSecondary
-                  : AppTheme.lightTextSecondary,
-            ),
-          ).animate().fadeIn(delay: 100.ms, duration: 300.ms),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildSearchBar(ThemeData theme, bool isDark) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-      child: Container(
-        decoration: BoxDecoration(
-          color: isDark ? AppTheme.darkSurface : AppTheme.lightBackground,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: isDark ? AppTheme.darkDivider : AppTheme.lightDivider,
-          ),
-        ),
-        child: TextField(
-          controller: _searchController,
-          style: theme.textTheme.bodyMedium?.copyWith(
-            color:
-                isDark ? AppTheme.darkTextPrimary : AppTheme.lightTextPrimary,
-          ),
-          onChanged: (value) {
-            setState(() {
-              _searchQuery = value.toLowerCase();
-            });
-          },
-          decoration: InputDecoration(
-            hintText: 'Search tools...',
-            hintStyle: theme.textTheme.bodyMedium?.copyWith(
-              color: isDark ? AppTheme.darkTextHint : AppTheme.lightTextHint,
-            ),
-            prefixIcon: Icon(
-              Icons.search_rounded,
-              color: isDark
-                  ? AppTheme.darkTextSecondary
-                  : AppTheme.lightTextSecondary,
-            ),
-            suffixIcon: _searchQuery.isNotEmpty
-                ? IconButton(
-                    onPressed: () {
-                      _searchController.clear();
-                      setState(() {
-                        _searchQuery = '';
-                      });
-                    },
-                    icon: const Icon(Icons.clear_rounded),
-                  )
-                : null,
-            border: InputBorder.none,
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 16,
-              vertical: 14,
-            ),
-          ),
-        ),
-      ).animate().fadeIn(delay: 200.ms, duration: 300.ms),
-    );
-  }
-
-  List<Widget> _buildCategories(ThemeData theme, bool isDark) {
+  List<Widget> _buildToolCategories(
+    BuildContext context,
+    bool isDark,
+    Color inkColor,
+    Color ink3Color,
+  ) {
     final categories = [
-      _ConversionCategory(
-        title: 'Image Tools',
-        icon: Icons.image_rounded,
-        color: Colors.blue,
+      _ToolGroupData(
+        title: ref.tr('tab_media'),
+        ext: 'img',
         tools: [
-          _ConversionTool(
-            title: 'Image to PDF',
-            description: 'Convert images to PDF document',
-            icon: Icons.picture_as_pdf_rounded,
-            color: Colors.red,
-            onTap: () => context.openImageToPdf(),
-          ),
-          _ConversionTool(
-            title: 'Format Conversion',
-            description: 'Convert between image formats',
-            icon: Icons.swap_horiz_rounded,
-            color: Colors.blue,
-            onTap: () => context.openImageFormat(),
-          ),
-          _ConversionTool(
-            title: 'Transform Image',
-            description: 'Resize, rotate, crop images',
-            icon: Icons.transform_rounded,
-            color: Colors.purple,
-            onTap: () => context.openImageTransform(),
-          ),
-          _ConversionTool(
-            title: 'Image OCR',
-            description: 'Extract text from images',
-            icon: Icons.text_fields_rounded,
-            color: Colors.teal,
-            onTap: () => context.openImageOcr(),
-          ),
-          _ConversionTool(
-            title: 'Merge Images',
-            description: 'Combine multiple images into one',
-            icon: Icons.collections_rounded,
-            color: Colors.orange,
-            onTap: () => context.openMergeImages(),
-          ),
-          _ConversionTool(
-            title: 'Images to PPTX',
-            description: 'Create presentation from images',
-            icon: Icons.slideshow_rounded,
-            color: Colors.deepOrange,
-            onTap: () => context.openImageToPptx(),
-          ),
-          _ConversionTool(
-            title: 'Images to DOCX',
-            description: 'Create document from images',
-            icon: Icons.article_rounded,
-            color: Colors.indigo,
-            onTap: () => context.openImageToDocx(),
-          ),
+          _ToolItemData(ref.tr('tool_img_pdf'), ref.tr('tool_img_pdf_sub'), 'pdf', Icons.picture_as_pdf_rounded, () => context.openImageToPdf()),
+          _ToolItemData('Change format', 'PNG, JPG, WebP, GIF, TIFF', 'img', Icons.image_rounded, () => context.openImageFormat()),
+          _ToolItemData('Resize, rotate, crop', 'One image at a time', 'img', Icons.crop_rotate_rounded, () => context.openImageTransform()),
+          _ToolItemData(ref.tr('tool_ocr'), ref.tr('tool_ocr_sub'), 'doc', Icons.document_scanner_rounded, () => context.openImageOcr()),
+          _ToolItemData('Merge Images', 'Combine multiple images into one', 'img', Icons.photo_library_rounded, () => context.openMergeImages()),
+          _ToolItemData('Images to PPTX', 'Create presentation from images', 'ppt', Icons.slideshow_rounded, () => context.openImageToPptx()),
         ],
       ),
-      _ConversionCategory(
-        title: 'PDF Tools',
-        icon: Icons.picture_as_pdf_rounded,
-        color: Colors.red,
+      _ToolGroupData(
+        title: 'PDF',
+        ext: 'pdf',
         tools: [
-          _ConversionTool(
-            title: 'Merge PDFs',
-            description: 'Combine multiple PDFs into one',
-            icon: Icons.merge_rounded,
-            color: Colors.red,
-            onTap: () => context.openPdfMerge(),
-          ),
-          _ConversionTool(
-            title: 'Split PDF',
-            description: 'Split PDF into separate pages',
-            icon: Icons.call_split_rounded,
-            color: Colors.pink,
-            onTap: () => context.openPdfSplit(),
-          ),
-          _ConversionTool(
-            title: 'Reorder Pages',
-            description: 'Rearrange PDF pages',
-            icon: Icons.reorder_rounded,
-            color: Colors.purple,
-            onTap: () => context.openPdfReorder(),
-          ),
+          _ToolItemData(ref.tr('tool_merge'), ref.tr('tool_merge_sub'), 'pdf', Icons.merge_type_rounded, () => context.openPdfMerge()),
+          _ToolItemData(ref.tr('tool_split'), ref.tr('tool_split_sub'), 'pdf', Icons.call_split_rounded, () => context.openPdfSplit()),
+          _ToolItemData(ref.tr('tool_reorder'), ref.tr('tool_reorder_sub'), 'pdf', Icons.swap_vert_rounded, () => context.openPdfReorder()),
+          _ToolItemData('PDF Editor & Sign', 'Draw, highlight, sign & annotate PDFs', 'pdf', Icons.draw_rounded, () => context.openPdfAnnotate()),
+          _ToolItemData('PDF Password', 'Protect or unlock PDFs with password', 'pdf', Icons.lock_rounded, () => context.openPdfPassword()),
         ],
       ),
-      _ConversionCategory(
-        title: 'Document Tools',
-        icon: Icons.description_rounded,
-        color: Colors.orange,
+      _ToolGroupData(
+        title: ref.tr('tab_documents'),
+        ext: 'doc',
         tools: [
-          _ConversionTool(
-            title: 'DOCX to PDF',
-            description: 'Convert Word documents to PDF',
-            icon: Icons.picture_as_pdf_rounded,
-            color: Colors.red,
-            onTap: () => context.openDocumentConvert(
-              type: 'DOCX_TO_PDF',
-              title: 'DOCX to PDF',
-            ),
-          ),
-          _ConversionTool(
-            title: 'PPTX to PDF',
-            description: 'Convert presentations to PDF',
-            icon: Icons.picture_as_pdf_rounded,
-            color: Colors.deepOrange,
-            onTap: () => context.openDocumentConvert(
-              type: 'PPTX_TO_PDF',
-              title: 'PPTX to PDF',
-            ),
-          ),
-          _ConversionTool(
-            title: 'PDF to PPTX',
-            description: 'Convert PDF to presentation',
-            icon: Icons.slideshow_rounded,
-            color: Colors.orange,
-            onTap: () => context.openDocumentConvert(
-              type: 'PDF_TO_PPTX',
-              title: 'PDF to PPTX',
-            ),
-          ),
+          _ToolItemData(ref.tr('tool_docx_pdf'), ref.tr('tool_docx_pdf_sub'), 'pdf', Icons.description_rounded, () => context.openDocumentConvert(type: 'DOCX_TO_PDF', title: 'DOCX to PDF')),
+          _ToolItemData('PPTX to PDF', 'Convert presentations to PDF', 'pdf', Icons.slideshow_rounded, () => context.openDocumentConvert(type: 'PPTX_TO_PDF', title: 'PPTX to PDF')),
+          _ToolItemData(ref.tr('tool_pdf_pptx'), ref.tr('tool_pdf_pptx_sub'), 'ppt', Icons.picture_as_pdf_rounded, () => context.openDocumentConvert(type: 'PDF_TO_PPTX', title: 'PDF to PPTX')),
         ],
       ),
-      _ConversionCategory(
-        title: 'Compression',
-        icon: Icons.compress_rounded,
-        color: Colors.green,
+      _ToolGroupData(
+        title: ref.tr('tool_compress'),
+        ext: 'pdf',
         tools: [
-          _ConversionTool(
-            title: 'Compress Image',
-            description: 'Reduce image file size',
-            icon: Icons.photo_size_select_small_rounded,
-            color: Colors.blue,
-            onTap: () => context.openCompressImage(),
-          ),
-          _ConversionTool(
-            title: 'Compress Video',
-            description: 'Reduce video file size',
-            icon: Icons.video_file_rounded,
-            color: Colors.purple,
-            onTap: () => context.openCompressVideo(),
-          ),
-          _ConversionTool(
-            title: 'Compress PDF',
-            description: 'Reduce PDF file size',
-            icon: Icons.picture_as_pdf_rounded,
-            color: Colors.red,
-            onTap: () => context.openCompressPdf(),
-          ),
+          _ToolItemData(ref.tr('tool_compress_img'), ref.tr('tool_compress_img_sub'), 'img', Icons.compress_rounded, () => context.openCompressImage()),
+          _ToolItemData(ref.tr('tool_compress_video'), ref.tr('tool_compress_video_sub'), 'img', Icons.video_file_rounded, () => context.openCompressVideo()),
+          _ToolItemData(ref.tr('tool_compress'), ref.tr('tool_compress_sub'), 'pdf', Icons.compress_rounded, () => context.openCompressPdf()),
         ],
       ),
     ];
 
-    // Filter categories and tools based on search query
-    if (_searchQuery.isEmpty) {
-      return categories
-          .asMap()
-          .entries
-          .map((entry) => _buildCategorySection(
-                entry.value,
-                theme,
-                isDark,
-                entry.key,
-              ))
-          .toList();
-    }
+    final widgets = <Widget>[];
 
-    final filteredCategories = <_ConversionCategory>[];
-    for (final category in categories) {
-      final filteredTools = category.tools
-          .where((tool) =>
-              tool.title.toLowerCase().contains(_searchQuery) ||
-              tool.description.toLowerCase().contains(_searchQuery))
-          .toList();
+    for (final group in categories) {
+      final filteredTools = _searchQuery.isEmpty
+          ? group.tools
+          : group.tools.where((t) =>
+              t.title.toLowerCase().contains(_searchQuery) ||
+              t.description.toLowerCase().contains(_searchQuery)).toList();
 
-      if (filteredTools.isNotEmpty) {
-        filteredCategories.add(_ConversionCategory(
-          title: category.title,
-          icon: category.icon,
-          color: category.color,
-          tools: filteredTools,
-        ));
-      }
-    }
+      if (filteredTools.isEmpty) continue;
 
-    if (filteredCategories.isEmpty) {
-      return [
-        Center(
-          child: Padding(
-            padding: const EdgeInsets.all(32),
-            child: Column(
-              children: [
-                Icon(
-                  Icons.search_off_rounded,
-                  size: 64,
-                  color: isDark
-                      ? AppTheme.darkTextSecondary
-                      : AppTheme.lightTextSecondary,
+      widgets.add(
+        Padding(
+          padding: const EdgeInsets.only(top: 16, bottom: 8),
+          child: Row(
+            children: [
+              Text(
+                group.title,
+                style: TextStyle(
+                  fontSize: 14.5,
+                  fontWeight: FontWeight.w600,
+                  color: inkColor,
+                  letterSpacing: -0.17,
                 ),
-                const SizedBox(height: 16),
-                Text(
-                  'No tools found',
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+              ),
+              const SizedBox(width: 6),
+              Text(
+                '${filteredTools.length}',
+                style: TextStyle(
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w400,
+                  color: ink3Color,
                 ),
-                const SizedBox(height: 8),
-                Text(
-                  'Try a different search term',
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: isDark
-                        ? AppTheme.darkTextSecondary
-                        : AppTheme.lightTextSecondary,
-                  ),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
+      );
+
+      widgets.add(
+        ListGroup(
+          children: filteredTools.map((tool) {
+            return GestureDetector(
+              onTap: tool.onTap,
+              behavior: HitTestBehavior.opaque,
+              child: Container(
+                height: 52,
+                padding: const EdgeInsets.symmetric(horizontal: kPad),
+                child: Row(
+                  children: [
+                    TypeMark(extension: tool.ext, isDense: true, icon: tool.icon),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            tool.title,
+                            style: TextStyle(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w500,
+                              color: inkColor,
+                              letterSpacing: -0.11,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          Text(
+                            tool.description,
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w400,
+                              color: ink3Color,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }).toList(),
+        ),
+      );
+    }
+
+    if (widgets.isEmpty) {
+      return [
+        Padding(
+          padding: const EdgeInsets.all(32),
+          child: Center(
+            child: Text(
+              'No tools found for "$_searchQuery"',
+              style: TextStyle(fontSize: 13.5, color: ink3Color),
+            ),
+          ),
+        )
       ];
     }
 
-    return filteredCategories
-        .asMap()
-        .entries
-        .map((entry) => _buildCategorySection(
-              entry.value,
-              theme,
-              isDark,
-              entry.key,
-            ))
-        .toList();
-  }
-
-  Widget _buildCategorySection(
-    _ConversionCategory category,
-    ThemeData theme,
-    bool isDark,
-    int index,
-  ) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // Category header
-        Padding(
-          padding: const EdgeInsets.only(top: 24, bottom: 12),
-          child: Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.primary.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Icon(
-                  category.icon,
-                  color: theme.colorScheme.primary,
-                  size: 20,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Text(
-                category.title,
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                decoration: BoxDecoration(
-                  color:
-                      isDark ? AppTheme.darkSurface : AppTheme.lightBackground,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Text(
-                  '${category.tools.length}',
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: isDark
-                        ? AppTheme.darkTextSecondary
-                        : AppTheme.lightTextSecondary,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ).animate().fadeIn(delay: (200 + index * 100).ms, duration: 300.ms),
-
-        // Tools grid
-        GridView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 2,
-            mainAxisSpacing: 12,
-            crossAxisSpacing: 12,
-            childAspectRatio: 1.1,
-          ),
-          itemCount: category.tools.length,
-          itemBuilder: (context, toolIndex) {
-            final tool = category.tools[toolIndex];
-            return _ToolCard(
-              tool: tool,
-              isDark: isDark,
-            )
-                .animate()
-                .fadeIn(
-                  delay: (250 + index * 100 + toolIndex * 50).ms,
-                  duration: 300.ms,
-                )
-                .scale(
-                  begin: const Offset(0.95, 0.95),
-                  duration: 300.ms,
-                );
-          },
-        ),
-      ],
-    );
+    return widgets;
   }
 }
 
-class _ConversionCategory {
+class _ToolGroupData {
   final String title;
-  final IconData icon;
-  final Color color;
-  final List<_ConversionTool> tools;
-
-  const _ConversionCategory({
-    required this.title,
-    required this.icon,
-    required this.color,
-    required this.tools,
-  });
+  final String ext;
+  final List<_ToolItemData> tools;
+  const _ToolGroupData({required this.title, required this.ext, required this.tools});
 }
 
-class _ConversionTool {
+class _ToolItemData {
   final String title;
   final String description;
+  final String ext;
   final IconData icon;
-  final Color color;
   final VoidCallback onTap;
-
-  const _ConversionTool({
-    required this.title,
-    required this.description,
-    required this.icon,
-    required this.color,
-    required this.onTap,
-  });
-}
-
-class _ToolCard extends StatelessWidget {
-  final _ConversionTool tool;
-  final bool isDark;
-
-  const _ToolCard({
-    required this.tool,
-    required this.isDark,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: tool.onTap,
-        borderRadius: BorderRadius.circular(16),
-        child: Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: isDark ? AppTheme.darkSurface : AppTheme.lightSurface,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: isDark ? AppTheme.darkDivider : AppTheme.lightDivider,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.03),
-                blurRadius: 10,
-                offset: const Offset(0, 4),
-              ),
-            ],
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Icon
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.primary.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Icon(
-                  tool.icon,
-                  color: theme.colorScheme.primary,
-                  size: 24,
-                ),
-              ),
-              const Spacer(),
-              // Title
-              Text(
-                tool.title,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-              const SizedBox(height: 4),
-              // Description
-              Text(
-                tool.description,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: isDark
-                      ? AppTheme.darkTextSecondary
-                      : AppTheme.lightTextSecondary,
-                ),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+  const _ToolItemData(this.title, this.description, this.ext, this.icon, this.onTap);
 }

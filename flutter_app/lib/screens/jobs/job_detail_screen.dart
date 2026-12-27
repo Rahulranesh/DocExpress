@@ -13,6 +13,7 @@ import '../../core/theme/app_theme.dart';
 import '../../models/models.dart';
 import '../../providers/providers.dart';
 import '../../providers/theme_provider.dart';
+import '../../widgets/instrument_widgets.dart';
 import '../../services/permission_service.dart';
 import '../../services/storage_paths.dart';
 import '../../services/media_scanner_service.dart';
@@ -358,19 +359,12 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
     final jobState = ref.watch(jobDetailProvider(widget.jobId));
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text(
-          'Job Details',
-          style: TextStyle(fontWeight: FontWeight.bold),
-        ),
-        centerTitle: true,
-        leading: IconButton(
-          onPressed: () => context.pop(),
-          icon: const Icon(Icons.arrow_back_rounded),
-        ),
+      backgroundColor: isDark ? Tone.darkCanvas : Tone.canvas,
+      appBar: GrowwAppBar(
+        title: 'Job Details',
         actions: [
           PopupMenuButton<String>(
-            icon: const Icon(Icons.more_vert_rounded),
+            icon: Icon(Icons.more_vert_rounded, color: isDark ? Tone.darkInk2 : Tone.ink2, size: 20),
             onSelected: (value) {
               switch (value) {
                 case 'retry':
@@ -546,32 +540,27 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
       width: double.infinity,
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            statusInfo.color.withOpacity(0.15),
-            statusInfo.color.withOpacity(0.05),
-          ],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(20),
+        color: isDark ? AppTheme.darkCard : AppTheme.lightCard,
+        borderRadius: BorderRadius.circular(AppTheme.radiusMd),
         border: Border.all(
-          color: statusInfo.color.withOpacity(0.3),
+          color: isDark ? AppTheme.darkDivider : AppTheme.lightDivider,
         ),
+        boxShadow: AppTheme.shadowSm(isDark),
       ),
       child: Column(
         children: [
-          // Status icon
+          // Status icon - Solid squircle
           Container(
-            padding: const EdgeInsets.all(16),
+            width: 48,
+            height: 48,
             decoration: BoxDecoration(
-              color: statusInfo.color.withOpacity(0.2),
-              shape: BoxShape.circle,
+              color: statusInfo.color,
+              borderRadius: BorderRadius.circular(AppTheme.radiusSm),
             ),
             child: Icon(
               statusInfo.icon,
-              color: statusInfo.color,
-              size: 40,
+              color: Colors.white,
+              size: 26,
             ),
           ),
           const SizedBox(height: 16),
@@ -581,7 +570,6 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
             statusInfo.label,
             style: theme.textTheme.titleLarge?.copyWith(
               fontWeight: FontWeight.bold,
-              color: statusInfo.color,
             ),
           ),
           const SizedBox(height: 4),
@@ -634,11 +622,12 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: isDark ? AppTheme.darkSurface : AppTheme.lightSurface,
-        borderRadius: BorderRadius.circular(16),
+        color: isDark ? AppTheme.darkCard : AppTheme.lightCard,
+        borderRadius: BorderRadius.circular(AppTheme.radiusMd),
         border: Border.all(
           color: isDark ? AppTheme.darkDivider : AppTheme.lightDivider,
         ),
+        boxShadow: AppTheme.shadowSm(isDark),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -698,23 +687,32 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: isDark ? AppTheme.darkSurface : AppTheme.lightSurface,
-        borderRadius: BorderRadius.circular(16),
+        color: isDark ? AppTheme.darkCard : AppTheme.lightCard,
+        borderRadius: BorderRadius.circular(AppTheme.radiusMd),
         border: Border.all(
           color: isDark ? AppTheme.darkDivider : AppTheme.lightDivider,
         ),
+        boxShadow: AppTheme.shadowSm(isDark),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(
-                Icons.input_rounded,
-                color: theme.colorScheme.primary,
-                size: 20,
+              Container(
+                width: 28,
+                height: 28,
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.primary,
+                  borderRadius: BorderRadius.circular(AppTheme.radiusSm),
+                ),
+                child: const Icon(
+                  Icons.input_rounded,
+                  color: Colors.white,
+                  size: 16,
+                ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 10),
               Text(
                 'Input Files',
                 style: theme.textTheme.titleMedium?.copyWith(
@@ -755,23 +753,32 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: isDark ? AppTheme.darkSurface : AppTheme.lightSurface,
-        borderRadius: BorderRadius.circular(16),
+        color: isDark ? AppTheme.darkCard : AppTheme.lightCard,
+        borderRadius: BorderRadius.circular(AppTheme.radiusMd),
         border: Border.all(
-          color: theme.colorScheme.primary.withOpacity(0.3),
+          color: isDark ? AppTheme.darkDivider : AppTheme.lightDivider,
         ),
+        boxShadow: AppTheme.shadowSm(isDark),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(
-                Icons.output_rounded,
-                color: theme.colorScheme.primary,
-                size: 20,
+              Container(
+                width: 28,
+                height: 28,
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.primary,
+                  borderRadius: BorderRadius.circular(AppTheme.radiusSm),
+                ),
+                child: const Icon(
+                  Icons.output_rounded,
+                  color: Colors.white,
+                  size: 16,
+                ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 10),
               Text(
                 'Result Files',
                 style: theme.textTheme.titleMedium?.copyWith(
@@ -1062,20 +1069,21 @@ class _FileItem extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: isDark ? AppTheme.darkBackground : AppTheme.lightBackground,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(AppTheme.radiusMd),
       ),
       child: Row(
         children: [
           Container(
-            padding: const EdgeInsets.all(8),
+            width: 36,
+            height: 36,
             decoration: BoxDecoration(
-              color: color.withOpacity(0.1),
-              borderRadius: BorderRadius.circular(8),
+              color: color,
+              borderRadius: BorderRadius.circular(AppTheme.radiusSm),
             ),
             child: Icon(
               icon,
-              color: color,
-              size: 20,
+              color: Colors.white,
+              size: 18,
             ),
           ),
           const SizedBox(width: 12),
@@ -1143,11 +1151,12 @@ class _OutputFileCard extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
-        color: isDark ? AppTheme.darkBackground : AppTheme.lightBackground,
-        borderRadius: BorderRadius.circular(12),
+        color: isDark ? AppTheme.darkCard : AppTheme.lightCard,
+        borderRadius: BorderRadius.circular(AppTheme.radiusMd),
         border: Border.all(
-          color: theme.colorScheme.primary.withOpacity(0.2),
+          color: isDark ? AppTheme.darkDivider : AppTheme.lightDivider,
         ),
+        boxShadow: AppTheme.shadowSm(isDark),
       ),
       child: Column(
         children: [
@@ -1157,15 +1166,16 @@ class _OutputFileCard extends StatelessWidget {
             child: Row(
               children: [
                 Container(
-                  padding: const EdgeInsets.all(10),
+                  width: 40,
+                  height: 40,
                   decoration: BoxDecoration(
-                    color: theme.colorScheme.primary.withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(10),
+                    color: theme.colorScheme.primary,
+                    borderRadius: BorderRadius.circular(AppTheme.radiusSm),
                   ),
                   child: Icon(
                     _getFileIcon(),
-                    color: theme.colorScheme.primary,
-                    size: 24,
+                    color: Colors.white,
+                    size: 20,
                   ),
                 ),
                 const SizedBox(width: 12),

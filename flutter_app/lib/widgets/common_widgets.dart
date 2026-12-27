@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import '../core/theme/app_theme.dart';
 
@@ -181,7 +182,7 @@ class IconButtonWithBg extends StatelessWidget {
 
 // ==================== Cards ====================
 
-/// Custom styled card
+/// Custom styled card — Groww-style: shadow only, no border
 class AppCard extends StatelessWidget {
   final Widget child;
   final VoidCallback? onTap;
@@ -207,26 +208,32 @@ class AppCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final cardColor = backgroundColor ??
+        (isDark ? const Color(0xFF1A1A1A) : Colors.white);
+    final radius = borderRadius ?? AppTheme.radiusMd;
 
     return Container(
       margin: margin,
       decoration: BoxDecoration(
-        color: backgroundColor ?? Theme.of(context).cardColor,
-        borderRadius: BorderRadius.circular(borderRadius ?? AppTheme.radiusMd),
-        border: border ??
-            Border.all(
-              color: isDark
-                  ? Colors.white.withOpacity(0.1)
-                  : Colors.black.withOpacity(0.05),
-            ),
-        boxShadow: shadow ?? AppTheme.shadowSm(isDark),
+        color: cardColor,
+        borderRadius: BorderRadius.circular(radius),
+        border: border,
+        boxShadow: shadow ??
+            (isDark
+                ? []
+                : [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.06),
+                      blurRadius: 16,
+                      offset: const Offset(0, 4),
+                    )
+                  ]),
       ),
       child: Material(
         color: Colors.transparent,
         child: InkWell(
           onTap: onTap,
-          borderRadius:
-              BorderRadius.circular(borderRadius ?? AppTheme.radiusMd),
+          borderRadius: BorderRadius.circular(radius),
           child: Padding(
             padding: padding ?? const EdgeInsets.all(AppTheme.spacingMd),
             child: child,
@@ -237,7 +244,7 @@ class AppCard extends StatelessWidget {
   }
 }
 
-/// Feature card with icon
+/// Feature card with icon — Groww-style
 class FeatureCard extends StatelessWidget {
   final IconData icon;
   final String title;
@@ -271,16 +278,18 @@ class FeatureCard extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: (backgroundColor ?? color).withOpacity(0.1),
-              borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+              color: (backgroundColor ?? color).withOpacity(0.12),
+              borderRadius: BorderRadius.circular(12),
             ),
-            child: Icon(icon, color: color, size: 28),
+            child: Icon(icon, color: color, size: 26),
           ),
           const SizedBox(height: 12),
           Text(
             title,
-            style: theme.textTheme.titleSmall?.copyWith(
-              fontWeight: FontWeight.w600,
+            style: GoogleFonts.nunitoSans(
+              fontSize: 14,
+              fontWeight: FontWeight.w800,
+              color: theme.colorScheme.onSurface,
             ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
@@ -289,8 +298,10 @@ class FeatureCard extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               subtitle!,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.textTheme.bodySmall?.color?.withOpacity(0.7),
+              style: GoogleFonts.nunitoSans(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: theme.colorScheme.onSurface.withOpacity(0.55),
               ),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
@@ -302,7 +313,7 @@ class FeatureCard extends StatelessWidget {
   }
 }
 
-/// Quick action card for home screen
+/// Quick action card — kept for backward compat, Groww flat style
 class QuickActionCard extends StatelessWidget {
   final IconData icon;
   final String label;
@@ -322,40 +333,42 @@ class QuickActionCard extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.all(AppTheme.spacingMd),
+        padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           gradient: LinearGradient(
-            colors: [
-              color,
-              color.withOpacity(0.8),
-            ],
+            colors: [color, color.withOpacity(0.8)],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
-          borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+          borderRadius: BorderRadius.circular(16),
           boxShadow: [
             BoxShadow(
-              color: color.withOpacity(0.3),
-              blurRadius: 12,
+              color: color.withOpacity(0.28),
+              blurRadius: 10,
               offset: const Offset(0, 4),
             ),
           ],
         ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          mainAxisSize: MainAxisSize.min,
+        child: Row(
           children: [
-            Icon(icon, color: Colors.white, size: 28),
-            const SizedBox(height: 6),
-            Flexible(
+            Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                color: Colors.white.withOpacity(0.2),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(icon, color: Colors.white, size: 20),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
               child: Text(
                 label,
-                style: const TextStyle(
+                style: GoogleFonts.nunitoSans(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w800,
                   color: Colors.white,
-                  fontWeight: FontWeight.w600,
-                  fontSize: 12,
                 ),
-                textAlign: TextAlign.center,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -446,7 +459,7 @@ class AppTextField extends StatelessWidget {
   }
 }
 
-/// Search field
+/// Search field — Groww pill style
 class SearchField extends StatelessWidget {
   final TextEditingController? controller;
   final String? hint;
@@ -465,16 +478,36 @@ class SearchField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bgColor = isDark ? const Color(0xFF242424) : const Color(0xFFF5F5F5);
     return TextField(
       controller: controller,
       autofocus: autofocus,
       onChanged: onChanged,
+      style: GoogleFonts.nunitoSans(
+        fontSize: 14,
+        fontWeight: FontWeight.w600,
+        color: isDark ? Colors.white : const Color(0xFF0D0D0D),
+      ),
       decoration: InputDecoration(
         hintText: hint ?? 'Search...',
-        prefixIcon: const Icon(Icons.search),
+        hintStyle: GoogleFonts.nunitoSans(
+          fontSize: 14,
+          fontWeight: FontWeight.w600,
+          color: isDark ? const Color(0xFF6B6B6B) : const Color(0xFF9E9E9E),
+        ),
+        prefixIcon: Icon(
+          Icons.search_rounded,
+          color: isDark ? const Color(0xFF6B6B6B) : const Color(0xFF9E9E9E),
+          size: 20,
+        ),
         suffixIcon: controller != null && controller!.text.isNotEmpty
             ? IconButton(
-                icon: const Icon(Icons.clear),
+                icon: Icon(
+                  Icons.close_rounded,
+                  size: 18,
+                  color: isDark ? const Color(0xFF6B6B6B) : const Color(0xFF9E9E9E),
+                ),
                 onPressed: () {
                   controller?.clear();
                   onClear?.call();
@@ -482,12 +515,24 @@ class SearchField extends StatelessWidget {
               )
             : null,
         filled: true,
+        fillColor: bgColor,
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppTheme.radiusFull),
+          borderRadius: BorderRadius.circular(100),
           borderSide: BorderSide.none,
         ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(100),
+          borderSide: BorderSide.none,
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(100),
+          borderSide: BorderSide(
+            color: Theme.of(context).colorScheme.primary.withOpacity(0.4),
+            width: 1.5,
+          ),
+        ),
         contentPadding:
-            const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+            const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
       ),
     );
   }
@@ -550,7 +595,7 @@ class LoadingOverlay extends StatelessWidget {
   }
 }
 
-/// Empty state widget
+/// Empty state widget — Groww clean style
 class EmptyState extends StatelessWidget {
   final IconData icon;
   final String title;
@@ -568,30 +613,34 @@ class EmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
 
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(32),
+        padding: const EdgeInsets.all(36),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Container(
-              padding: const EdgeInsets.all(24),
+              width: 80,
+              height: 80,
               decoration: BoxDecoration(
-                color: theme.colorScheme.primary.withOpacity(0.1),
+                color: isDark ? const Color(0xFF242424) : const Color(0xFFF5F5F5),
                 shape: BoxShape.circle,
               ),
               child: Icon(
                 icon,
-                size: 48,
-                color: theme.colorScheme.primary.withOpacity(0.7),
+                size: 40,
+                color: isDark ? const Color(0xFF4A4A4A) : const Color(0xFFCCCCCC),
               ),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 20),
             Text(
               title,
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w600,
+              style: GoogleFonts.nunitoSans(
+                fontSize: 16,
+                fontWeight: FontWeight.w800,
+                color: isDark ? Colors.white : const Color(0xFF0D0D0D),
               ),
               textAlign: TextAlign.center,
             ),
@@ -599,8 +648,10 @@ class EmptyState extends StatelessWidget {
               const SizedBox(height: 8),
               Text(
                 subtitle!,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.textTheme.bodySmall?.color,
+                style: GoogleFonts.nunitoSans(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: isDark ? const Color(0xFF6B6B6B) : const Color(0xFF9E9E9E),
                 ),
                 textAlign: TextAlign.center,
               ),
@@ -889,7 +940,7 @@ class ConfirmDialog extends StatelessWidget {
 
 // ==================== Section Header ====================
 
-/// Section header with optional action
+/// Section header — Groww bold style
 class SectionHeader extends StatelessWidget {
   final String title;
   final String? actionText;
@@ -906,22 +957,33 @@ class SectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Padding(
       padding:
-          padding ?? const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          padding ?? const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(
             title,
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
-                ),
+            style: GoogleFonts.nunitoSans(
+              fontSize: 16,
+              fontWeight: FontWeight.w800,
+              color: isDark ? Colors.white : const Color(0xFF0D0D0D),
+              letterSpacing: -0.2,
+            ),
           ),
           if (actionText != null)
-            TextButton(
-              onPressed: onAction,
-              child: Text(actionText!),
+            GestureDetector(
+              onTap: onAction,
+              child: Text(
+                '$actionText →',
+                style: GoogleFonts.nunitoSans(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
+              ),
             ),
         ],
       ),

@@ -24,6 +24,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   bool _obscurePassword = true;
   bool _serverWakingUp = false;
 
+  String? _emailError;
+  String? _passwordError;
+
   @override
   void initState() {
     super.initState();
@@ -35,10 +38,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     setState(() {
       _serverWakingUp = true;
     });
-    
+
     debugPrint('🚀 [LOGIN] Waking up auth server in background...');
     await ServerWakeupService().wakeUpAuthServerOnly();
-    
+
     if (mounted) {
       setState(() {
         _serverWakingUp = false;
@@ -52,6 +55,23 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     _emailController.dispose();
     _passwordController.dispose();
     super.dispose();
+  }
+
+  void _validateAndLogin() {
+    setState(() {
+      _emailError = _emailController.text.trim().isEmpty
+          ? 'Email is required'
+          : !_emailController.text.contains('@')
+              ? 'Enter a valid email'
+              : null;
+      _passwordError = _passwordController.text.isEmpty
+          ? 'Password is required'
+          : _passwordController.text.length < 6
+              ? 'Password must be at least 6 characters'
+              : null;
+    });
+    if (_emailError != null || _passwordError != null) return;
+    _handleLogin();
   }
 
   Future<void> _handleLogin() async {
@@ -70,6 +90,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     }
   }
 
+/*
   Future<void> _handleGoogleLogin() async {
     ref.read(authStateProvider.notifier).clearError();
 
@@ -80,6 +101,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       context.go(AppRoutes.home);
     }
   }
+*/
 
   Future<void> _showForgotPasswordDialog() async {
     final emailController = TextEditingController(text: _emailController.text);
@@ -260,7 +282,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             padding: const EdgeInsets.all(24),
             child: Form(
               key: _formKey,
-              autovalidateMode: AutovalidateMode.disabled, // Don't validate until submit
+              autovalidateMode:
+                  AutovalidateMode.disabled, // Don't validate until submit
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -309,7 +332,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         ).animate().fadeIn(delay: 200.ms, duration: 500.ms),
                         const SizedBox(height: 8),
                         Text(
-                          'Sign in to continue to DocXpress',
+                          'Sign in to continue to Docxpress',
                           style: theme.textTheme.bodyMedium?.copyWith(
                             color: isDark
                                 ? AppTheme.darkTextSecondary
@@ -334,24 +357,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     controller: _emailController,
                     keyboardType: TextInputType.emailAddress,
                     textInputAction: TextInputAction.next,
+                    onChanged: (_) => setState(() => _emailError = null),
                     decoration: InputDecoration(
                       hintText: 'Enter your email',
+                      errorText: _emailError,
                       prefixIcon: const Icon(Icons.email_outlined),
                       filled: true,
                       fillColor: isDark
                           ? Colors.white.withOpacity(0.05)
                           : Colors.grey.withOpacity(0.05),
                     ),
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Please enter your email';
-                      }
-                      if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$')
-                          .hasMatch(value)) {
-                        return 'Please enter a valid email';
-                      }
-                      return null;
-                    },
                   ).animate().fadeIn(delay: 450.ms, duration: 500.ms).slideX(
                         begin: -0.1,
                         duration: 500.ms,
@@ -371,9 +386,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     controller: _passwordController,
                     obscureText: _obscurePassword,
                     textInputAction: TextInputAction.done,
-                    onFieldSubmitted: (_) => _handleLogin(),
+                    onFieldSubmitted: (_) => _validateAndLogin(),
+                    onChanged: (_) => setState(() => _passwordError = null),
                     decoration: InputDecoration(
                       hintText: 'Enter your password',
+                      errorText: _passwordError,
                       prefixIcon: const Icon(Icons.lock_outline),
                       filled: true,
                       fillColor: isDark
@@ -392,15 +409,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         },
                       ),
                     ),
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Please enter your password';
-                      }
-                      if (value.length < 6) {
-                        return 'Password must be at least 6 characters';
-                      }
-                      return null;
-                    },
                   ).animate().fadeIn(delay: 550.ms, duration: 500.ms).slideX(
                         begin: -0.1,
                         duration: 500.ms,
@@ -423,12 +431,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   PrimaryButton(
                     text: 'Sign In',
                     isLoading: authState.isLoading,
-                    onPressed: _handleLogin,
+                    onPressed: _validateAndLogin,
                   ).animate().fadeIn(delay: 650.ms, duration: 500.ms).slideY(
                         begin: 0.2,
                         duration: 500.ms,
                       ),
-                  
+
                   // Server status indicator (only show while waking up)
                   if (_serverWakingUp)
                     Padding(
@@ -474,7 +482,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   // Need to generate SHA-1 key from android folder and configure in Firebase Console
                   // Run: cd android && ./gradlew signingReport
                   // Then add SHA-1 to Firebase Console -> Project Settings -> Your apps -> Android app
-                  
+
                   /* 
                   // Divider with text
                   Row(

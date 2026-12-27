@@ -114,7 +114,8 @@ class NotificationService {
 
   /// Initialize local notifications
   Future<void> _initializeLocalNotifications() async {
-    const androidSettings = AndroidInitializationSettings('@mipmap/ic_launcher');
+    const androidSettings =
+        AndroidInitializationSettings('@mipmap/ic_launcher');
     const iosSettings = DarwinInitializationSettings(
       requestAlertPermission: true,
       requestBadgePermission: true,
@@ -139,8 +140,9 @@ class NotificationService {
 
   /// Create Android notification channels
   Future<void> _createNotificationChannels() async {
-    final androidPlugin = _localNotifications.resolvePlatformSpecificImplementation<
-        AndroidFlutterLocalNotificationsPlugin>();
+    final androidPlugin =
+        _localNotifications.resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin>();
 
     if (androidPlugin == null) return;
 
@@ -214,11 +216,11 @@ class NotificationService {
   /// Handle foreground messages
   void _handleForegroundMessage(RemoteMessage message) {
     debugPrint('🔔 [NOTIFICATION] Foreground message: ${message.messageId}');
-    
+
     final notification = message.notification;
     if (notification != null) {
       showLocalNotification(
-        title: notification.title ?? 'DocXpress',
+        title: notification.title ?? 'Docxpress',
         body: notification.body ?? '',
         payload: message.data.toString(),
       );
@@ -233,7 +235,8 @@ class NotificationService {
 
   /// Handle local notification tap
   void _onNotificationTapped(NotificationResponse response) {
-    debugPrint('🔔 [NOTIFICATION] Local notification tapped: ${response.payload}');
+    debugPrint(
+        '🔔 [NOTIFICATION] Local notification tapped: ${response.payload}');
     // TODO: Navigate to relevant screen based on payload
   }
 
@@ -389,7 +392,8 @@ class NotificationService {
 
     await showLocalNotification(
       title: 'Batch Processing Completed',
-      body: '$successCount of $totalJobs files processed successfully${failureCount > 0 ? ', $failureCount failed' : ''}',
+      body:
+          '$successCount of $totalJobs files processed successfully${failureCount > 0 ? ', $failureCount failed' : ''}',
       channelId: 'job_completion',
       payload: payload.toJson(),
     );
@@ -435,7 +439,8 @@ class NotificationService {
         details,
       );
 
-      debugPrint('✅ [NOTIFICATION] Progress notification shown: $progress/$maxProgress');
+      debugPrint(
+          '✅ [NOTIFICATION] Progress notification shown: $progress/$maxProgress');
     } catch (e) {
       debugPrint('❌ [NOTIFICATION] Failed to show progress notification: $e');
     }

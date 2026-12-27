@@ -4,11 +4,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/localization/app_translations.dart';
 import '../../core/router/app_router.dart';
 import '../../core/theme/app_theme.dart';
+import '../../providers/premium_provider.dart';
 import '../../providers/providers.dart';
 import '../../providers/theme_provider.dart';
 import '../../widgets/common_widgets.dart';
+import '../../widgets/instrument_widgets.dart';
 
 class PdfSplitScreen extends ConsumerStatefulWidget {
   const PdfSplitScreen({super.key});
@@ -88,6 +91,9 @@ class _PdfSplitScreenState extends ConsumerState<PdfSplitScreen> {
       _showSnackBar('Please select a PDF first', isSuccess: false);
       return;
     }
+
+    final allowed = context.checkAndEnforceUsage(ref, 'split', onSuccess: () {});
+    if (!allowed) return;
 
     if (_totalPages <= 0) {
       _showSnackBar('Unable to read PDF pages. Please reselect the file.',
@@ -286,39 +292,31 @@ class _PdfSplitScreenState extends ConsumerState<PdfSplitScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    ref.watch(colorPaletteProvider);
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text(
-          'Split PDF',
-          style: TextStyle(fontWeight: FontWeight.bold),
-        ),
-        centerTitle: true,
-        leading: IconButton(
-          onPressed: () => context.pop(),
-          icon: const Icon(Icons.arrow_back_rounded),
-        ),
+      backgroundColor: isDark ? Tone.darkCanvas : Tone.canvas,
+      appBar: GrowwAppBar(
+        title: ref.tr('tool_split'),
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Info card
             _buildInfoCard(theme, isDark),
-            const SizedBox(height: 24),
+            const SizedBox(height: 20),
 
             // File selection
             _buildFileSelection(theme, isDark),
-            const SizedBox(height: 24),
+            const SizedBox(height: 20),
 
             // Split options (only show if file is selected)
             if (_selectedFilePath != null && !_isLoadingPdf) ...[
               _buildSplitModeSelector(theme, isDark),
-              const SizedBox(height: 24),
+              const SizedBox(height: 20),
               _buildSplitOptions(theme, isDark),
-              const SizedBox(height: 32),
+              const SizedBox(height: 24),
             ],
           ],
         ),
@@ -330,60 +328,47 @@ class _PdfSplitScreenState extends ConsumerState<PdfSplitScreen> {
   }
 
   Widget _buildInfoCard(ThemeData theme, bool isDark) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            theme.colorScheme.primary.withOpacity(0.1),
-            theme.colorScheme.primary.withOpacity(0.05),
+    final inkColor = isDark ? Tone.darkInk : Tone.ink;
+    final ink2Color = isDark ? Tone.darkInk2 : Tone.ink2;
+
+    return ListGroup(
+      padding: const EdgeInsets.all(14),
+      children: [
+        Row(
+          children: [
+            const TypeMark(
+              extension: 'pdf',
+              icon: Icons.call_split_rounded,
+              colorOverride: Color(0xFFEF4444),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Split PDF Document',
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: inkColor,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    'Extract specific pages or split by range',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: ink2Color,
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ],
         ),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: theme.colorScheme.primary.withOpacity(0.2),
-        ),
-      ),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: theme.colorScheme.primary.withOpacity(0.1),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Icon(
-              Icons.call_split_rounded,
-              color: theme.colorScheme.primary,
-              size: 28,
-            ),
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Split PDF Document',
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  'Extract specific pages or split by range',
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: isDark
-                        ? AppTheme.darkTextSecondary
-                        : AppTheme.lightTextSecondary,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    ).animate().fadeIn(duration: 300.ms).slideY(begin: -0.1);
+      ],
+    );
   }
 
   Widget _buildFileSelection(ThemeData theme, bool isDark) {

@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../screens/auth/login_screen.dart';
-import '../../screens/auth/register_screen.dart';
+import '../../screens/auth/onboarding_screen.dart';
 import '../../screens/auth/splash_screen.dart';
 import '../../screens/home/home_screen.dart';
 import '../../screens/home/main_shell.dart';
@@ -17,7 +16,9 @@ import '../../screens/convert/image_format_screen.dart';
 import '../../screens/convert/image_transform_screen.dart';
 import '../../screens/convert/pdf_merge_screen.dart';
 import '../../screens/convert/pdf_split_screen.dart';
+import '../../screens/convert/pdf_annotate_screen.dart';
 import '../../screens/convert/pdf_reorder_screen.dart';
+import '../../screens/convert/pdf_password_screen.dart';
 import '../../screens/convert/document_convert_screen.dart';
 import '../../screens/compress/compress_hub_screen.dart';
 import '../../screens/compress/image_compress_screen.dart';
@@ -27,17 +28,21 @@ import '../../screens/jobs/jobs_screen.dart';
 import '../../screens/jobs/job_detail_screen.dart';
 import '../../screens/scan/scan_screen.dart';
 import '../../screens/settings/settings_screen.dart';
+import '../../screens/paywall_success_screen.dart';
 import '../../screens/settings/profile_screen.dart';
 import '../../providers/providers.dart';
+import '../../services/analytics_service.dart';
 
 /// Route names
 class AppRoutes {
   AppRoutes._();
 
-  // Auth routes
+  // Entry routes
   static const String splash = '/';
-  static const String login = '/login';
-  static const String register = '/register';
+  static const String onboarding = '/onboarding';
+  // kept for any remaining references (not shown to user)
+  static const String login = '/onboarding';
+  static const String register = '/onboarding';
 
   // Main app routes
   static const String home = '/home';
@@ -50,6 +55,7 @@ class AppRoutes {
   static const String jobDetail = '/jobs/:id';
   static const String settings = '/settings';
   static const String profile = '/settings/profile';
+  static const String paywallSuccess = '/paywall/success';
 
   // Conversion routes
   static const String imageToPdf = '/convert/image-to-pdf';
@@ -62,6 +68,8 @@ class AppRoutes {
   static const String pdfMerge = '/convert/pdf-merge';
   static const String pdfSplit = '/convert/pdf-split';
   static const String pdfReorder = '/convert/pdf-reorder';
+  static const String pdfAnnotate = '/convert/pdf-annotate';
+  static const String pdfPassword = '/convert/pdf-password';
   static const String pdfExtractText = '/convert/pdf-extract-text';
   static const String pdfExtractImages = '/convert/pdf-extract-images';
   static const String documentConvert = '/convert/document';
@@ -80,83 +88,16 @@ class AppRoutes {
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
 final _shellNavigatorKey = GlobalKey<NavigatorState>();
 
-/// Auth state listenable for router refresh
-class AuthStateNotifier extends ChangeNotifier {
-  bool _isAuthenticated = false;
-  bool _isLoading = false;
-
-  bool get isAuthenticated => _isAuthenticated;
-  bool get isLoading => _isLoading;
-
-  void update({required bool isAuthenticated, required bool isLoading}) {
-    if (_isAuthenticated != isAuthenticated || _isLoading != isLoading) {
-      _isAuthenticated = isAuthenticated;
-      _isLoading = isLoading;
-      notifyListeners();
-    }
-  }
-}
-
-/// Global auth notifier for router
-final _routerAuthNotifier = AuthStateNotifier();
-
-/// Router provider
+/// Router provider — no auth required.
+/// Flow: Splash → Onboarding (first launch) OR Splash → Home (returning user)
 final routerProvider = Provider<GoRouter>((ref) {
-  // Watch auth state and update the notifier
-  ref.listen<AuthState>(authStateProvider, (previous, next) {
-    debugPrint(
-        '🔄 Auth state changed - isAuthenticated: ${next.isAuthenticated}, isLoading: ${next.isLoading}');
-    _routerAuthNotifier.update(
-      isAuthenticated: next.isAuthenticated,
-      isLoading: next.isLoading,
-    );
-  });
-
-  // Initialize with current state
-  final authState = ref.read(authStateProvider);
-  _routerAuthNotifier.update(
-    isAuthenticated: authState.isAuthenticated,
-    isLoading: authState.isLoading,
-  );
-
   return GoRouter(
     navigatorKey: _rootNavigatorKey,
     initialLocation: AppRoutes.splash,
-    debugLogDiagnostics: true,
-    refreshListenable: _routerAuthNotifier,
-    redirect: (context, state) {
-      final isLoggedIn = _routerAuthNotifier.isAuthenticated;
-      final isLoading = _routerAuthNotifier.isLoading;
-      final isAuthRoute = state.matchedLocation == AppRoutes.login ||
-          state.matchedLocation == AppRoutes.register;
-      final isSplash = state.matchedLocation == AppRoutes.splash;
-
-      debugPrint(
-          '🚦 Redirect check - location: ${state.matchedLocation}, isLoggedIn: $isLoggedIn, isLoading: $isLoading');
-
-      // Allow splash screen always
-      if (isSplash) return null;
-
-      // Allow auth routes (login/register) - don't redirect away even if loading
-      if (isAuthRoute) return null;
-
-      // If still loading (but not on auth route), stay on splash
-      if (isLoading) return AppRoutes.splash;
-
-      // If not logged in and not on auth route, redirect to login
-      if (!isLoggedIn && !isAuthRoute) {
-        debugPrint('➡️ Redirecting to login');
-        return AppRoutes.login;
-      }
-
-      // If logged in and on auth route, redirect to home
-      if (isLoggedIn && isAuthRoute) {
-        debugPrint('➡️ Redirecting to home');
-        return AppRoutes.home;
-      }
-
-      return null;
-    },
+    debugLogDiagnostics: false,
+    observers: [
+      AnalyticsService.instance.observer,
+    ],
     routes: [
       // Splash screen
       GoRoute(
@@ -164,14 +105,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const SplashScreen(),
       ),
 
-      // Auth routes
+      // Onboarding (first-launch only)
       GoRoute(
-        path: AppRoutes.login,
-        builder: (context, state) => const LoginScreen(),
-      ),
-      GoRoute(
-        path: AppRoutes.register,
-        builder: (context, state) => const RegisterScreen(),
+        path: AppRoutes.onboarding,
+        builder: (context, state) => const OnboardingScreen(),
       ),
 
       // Main app shell with bottom navigation
@@ -260,6 +197,12 @@ final routerProvider = Provider<GoRouter>((ref) {
         },
       ),
 
+
+      // Paywall Success
+      GoRoute(
+        path: AppRoutes.paywallSuccess,
+        builder: (context, state) => const PaywallSuccessScreen(),
+      ),
       // Profile
       GoRoute(
         path: AppRoutes.profile,
@@ -319,6 +262,15 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.pdfReorder,
         builder: (context, state) => const PdfReorderScreen(),
       ),
+      GoRoute(
+        path: AppRoutes.pdfAnnotate,
+        builder: (context, state) => const PdfAnnotateScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.pdfPassword,
+        builder: (context, state) => const PdfPasswordScreen(),
+      ),
+
       GoRoute(
         path: AppRoutes.pdfExtractText,
         builder: (context, state) => const DocumentConvertScreen(
@@ -443,6 +395,9 @@ extension GoRouterExtension on BuildContext {
   void openPdfMerge() => push(AppRoutes.pdfMerge);
   void openPdfSplit() => push(AppRoutes.pdfSplit);
   void openPdfReorder() => push(AppRoutes.pdfReorder);
+  void openPdfAnnotate() => push(AppRoutes.pdfAnnotate);
+  void openPdfPassword() => push(AppRoutes.pdfPassword);
+
   void openPdfExtractText() => push(AppRoutes.pdfExtractText);
   void openPdfExtractImages() => push(AppRoutes.pdfExtractImages);
 

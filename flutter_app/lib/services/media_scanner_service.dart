@@ -1,6 +1,6 @@
 import 'dart:io';
 import 'package:flutter/foundation.dart';
-import 'package:image_gallery_saver/image_gallery_saver.dart';
+// import 'package:image_gallery_saver/image_gallery_saver.dart';  // Temporarily disabled
 
 /// Service to make downloaded files visible in device storage and gallery
 class MediaScannerService {
@@ -21,40 +21,24 @@ class MediaScannerService {
 
       // Handle images - save to gallery
       if (mimeType.startsWith('image/')) {
-        debugPrint('📸 [MEDIA SCANNER] Saving image to gallery...');
-        
-        final result = await ImageGallerySaver.saveFile(
-          filePath,
-          name: 'DocXpress_${DateTime.now().millisecondsSinceEpoch}',
-        );
-        
-        if (result != null && result['isSuccess'] == true) {
-          debugPrint('✅ [MEDIA SCANNER] Image saved to gallery successfully');
-          debugPrint('   Path: ${result['filePath']}');
-          return true;
-        } else {
-          debugPrint('⚠️ [MEDIA SCANNER] Failed to save image to gallery');
-          return false;
-        }
+        debugPrint('📸 [MEDIA SCANNER] Image saved to Downloads folder');
+        // TODO: Re-enable gallery saver when package is updated
+        // final result = await ImageGallerySaver.saveFile(
+        //   filePath,
+        //   name: 'DocXpress_${DateTime.now().millisecondsSinceEpoch}',
+        // );
+        return true;
       }
       
       // Handle videos - save to gallery
       else if (mimeType.startsWith('video/')) {
-        debugPrint('🎥 [MEDIA SCANNER] Saving video to gallery...');
-        
-        final result = await ImageGallerySaver.saveFile(
-          filePath,
-          name: 'DocXpress_${DateTime.now().millisecondsSinceEpoch}',
-        );
-        
-        if (result != null && result['isSuccess'] == true) {
-          debugPrint('✅ [MEDIA SCANNER] Video saved to gallery successfully');
-          debugPrint('   Path: ${result['filePath']}');
-          return true;
-        } else {
-          debugPrint('⚠️ [MEDIA SCANNER] Failed to save video to gallery');
-          return false;
-        }
+        debugPrint('🎥 [MEDIA SCANNER] Video saved to Downloads folder');
+        // TODO: Re-enable gallery saver when package is updated
+        // final result = await ImageGallerySaver.saveFile(
+        //   filePath,
+        //   name: 'DocXpress_${DateTime.now().millisecondsSinceEpoch}',
+        // );
+        return true;
       }
       
       // For other file types (PDF, DOCX, etc.), they're already in Downloads

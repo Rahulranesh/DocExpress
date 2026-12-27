@@ -1,3 +1,8 @@
+# Environment & Credentials
+.env
+.env.ios
+.env.*
+
 # Miscellaneous
 *.class
 *.log

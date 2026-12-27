@@ -5,6 +5,7 @@ import 'package:hive_flutter/hive_flutter.dart';
 
 import '../core/theme/app_theme.dart';
 import '../models/models.dart';
+import '../providers/premium_provider.dart';
 import '../providers/theme_provider.dart';
 
 /// Cute theme guide dialog that shows users about theme customization
@@ -191,7 +192,7 @@ class _ThemeGuideDialogState extends ConsumerState<ThemeGuideDialog> {
           const SizedBox(height: 24),
 
           Text(
-            'Welcome to DocXpress!',
+            'Welcome to Docxpress!',
             style: theme.textTheme.headlineSmall?.copyWith(
               fontWeight: FontWeight.bold,
             ),
@@ -319,6 +320,12 @@ class _ThemeGuideDialogState extends ConsumerState<ThemeGuideDialog> {
 
               return GestureDetector(
                 onTap: () {
+                  final canChangeAccent = ref.read(premiumProvider.notifier).canChangeAccentColor();
+                  if (!canChangeAccent) {
+                    Navigator.of(context).pop();
+                    showUpgradePaywallSheet(context, toolKey: 'accents');
+                    return;
+                  }
                   ref.read(colorPaletteProvider.notifier).setPalette(palette);
                 },
                 child: AnimatedContainer(
@@ -329,14 +336,12 @@ class _ThemeGuideDialogState extends ConsumerState<ThemeGuideDialog> {
                       end: Alignment.bottomRight,
                       colors: [
                         colors.primary,
-                        colors.secondary,
+                        colors.primary.withOpacity(0.7),
                       ],
                     ),
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                      color: isSelected
-                          ? Colors.white
-                          : Colors.transparent,
+                      color: isSelected ? Colors.white : Colors.transparent,
                       width: 3,
                     ),
                     boxShadow: isSelected
@@ -353,7 +358,7 @@ class _ThemeGuideDialogState extends ConsumerState<ThemeGuideDialog> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(
-                        colors.emoji,
+                        _getPaletteEmoji(palette),
                         style: const TextStyle(fontSize: 28),
                       ),
                       const SizedBox(height: 4),
@@ -633,3 +638,21 @@ class _ThemeGuideDialogState extends ConsumerState<ThemeGuideDialog> {
     );
   }
 }
+
+String _getPaletteEmoji(ColorPalette palette) {
+  switch (palette) {
+    case ColorPalette.indigo:
+      return '💙';
+    case ColorPalette.pine:
+      return '🌲';
+    case ColorPalette.clay:
+      return '🧱';
+    case ColorPalette.violet:
+      return '💜';
+    case ColorPalette.ochre:
+      return '🟧';
+    case ColorPalette.slate:
+      return '🩶';
+  }
+}
+

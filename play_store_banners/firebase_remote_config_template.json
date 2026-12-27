@@ -1,0 +1,226 @@
+{
+  "parameters": {
+    "min_version_android": {
+      "defaultValue": {
+        "value": "1.0.0"
+      },
+      "valueType": "STRING"
+    },
+    "min_build_android": {
+      "defaultValue": {
+        "value": "1"
+      },
+      "valueType": "NUMBER"
+    },
+    "latest_version_android": {
+      "defaultValue": {
+        "value": "1.0.8"
+      },
+      "valueType": "STRING"
+    },
+    "latest_build_android": {
+      "defaultValue": {
+        "value": "17"
+      },
+      "valueType": "NUMBER"
+    },
+    "min_version_ios": {
+      "defaultValue": {
+        "value": "1.0.0"
+      },
+      "valueType": "STRING"
+    },
+    "min_build_ios": {
+      "defaultValue": {
+        "value": "1"
+      },
+      "valueType": "NUMBER"
+    },
+    "latest_version_ios": {
+      "defaultValue": {
+        "value": "1.0.8"
+      },
+      "valueType": "STRING"
+    },
+    "latest_build_ios": {
+      "defaultValue": {
+        "value": "17"
+      },
+      "valueType": "NUMBER"
+    },
+    "force_update_title": {
+      "defaultValue": {
+        "value": "Critical Update Required"
+      },
+      "valueType": "STRING"
+    },
+    "force_update_message": {
+      "defaultValue": {
+        "value": "A critical update is available for Docxpress. Please update to the latest version to continue using all tools and features."
+      },
+      "valueType": "STRING"
+    },
+    "update_title": {
+      "defaultValue": {
+        "value": "New Update Available"
+      },
+      "valueType": "STRING"
+    },
+    "update_message": {
+      "defaultValue": {
+        "value": "A new version of Docxpress is available with PDF signing, drawing, and performance improvements."
+      },
+      "valueType": "STRING"
+    },
+    "store_url_android": {
+      "defaultValue": {
+        "value": "https://play.google.com/store/apps/details?id=com.ranesh.docxpress"
+      },
+      "valueType": "STRING"
+    },
+    "store_url_ios": {
+      "defaultValue": {
+        "value": "https://apps.apple.com/app/id6400000000"
+      },
+      "valueType": "STRING"
+    },
+    "free_daily_tool_limit": {
+      "defaultValue": {
+        "value": "3"
+      },
+      "valueType": "NUMBER"
+    },
+    "free_allowed_accent_change": {
+      "defaultValue": {
+        "value": "false"
+      },
+      "valueType": "BOOLEAN"
+    },
+    "pro_unlimited_tools": {
+      "defaultValue": {
+        "value": "true"
+      },
+      "valueType": "BOOLEAN"
+    },
+    "tool_scan_limit": {
+      "defaultValue": {
+        "value": "3"
+      },
+      "valueType": "NUMBER"
+    },
+    "tool_ocr_limit": {
+      "defaultValue": {
+        "value": "3"
+      },
+      "valueType": "NUMBER"
+    },
+    "tool_img_pdf_limit": {
+      "defaultValue": {
+        "value": "3"
+      },
+      "valueType": "NUMBER"
+    },
+    "tool_pdf_img_limit": {
+      "defaultValue": {
+        "value": "3"
+      },
+      "valueType": "NUMBER"
+    },
+    "tool_docx_pdf_limit": {
+      "defaultValue": {
+        "value": "3"
+      },
+      "valueType": "NUMBER"
+    },
+    "tool_pdf_docx_limit": {
+      "defaultValue": {
+        "value": "3"
+      },
+      "valueType": "NUMBER"
+    },
+    "tool_excel_pdf_limit": {
+      "defaultValue": {
+        "value": "3"
+      },
+      "valueType": "NUMBER"
+    },
+    "tool_pdf_pptx_limit": {
+      "defaultValue": {
+        "value": "3"
+      },
+      "valueType": "NUMBER"
+    },
+    "tool_img_docx_limit": {
+      "defaultValue": {
+        "value": "3"
+      },
+      "valueType": "NUMBER"
+    },
+    "tool_compress_limit": {
+      "defaultValue": {
+        "value": "3"
+      },
+      "valueType": "NUMBER"
+    },
+    "tool_compress_img_limit": {
+      "defaultValue": {
+        "value": "3"
+      },
+      "valueType": "NUMBER"
+    },
+    "tool_compress_video_limit": {
+      "defaultValue": {
+        "value": "3"
+      },
+      "valueType": "NUMBER"
+    },
+    "tool_merge_limit": {
+      "defaultValue": {
+        "value": "3"
+      },
+      "valueType": "NUMBER"
+    },
+    "tool_split_limit": {
+      "defaultValue": {
+        "value": "3"
+      },
+      "valueType": "NUMBER"
+    },
+    "tool_reorder_limit": {
+      "defaultValue": {
+        "value": "3"
+      },
+      "valueType": "NUMBER"
+    },
+    "tool_watermark_limit": {
+      "defaultValue": {
+        "value": "3"
+      },
+      "valueType": "NUMBER"
+    },
+    "tool_protect_limit": {
+      "defaultValue": {
+        "value": "3"
+      },
+      "valueType": "NUMBER"
+    },
+    "tool_unlock_limit": {
+      "defaultValue": {
+        "value": "3"
+      },
+      "valueType": "NUMBER"
+    },
+    "tool_format_limit": {
+      "defaultValue": {
+        "value": "3"
+      },
+      "valueType": "NUMBER"
+    },
+    "tool_transform_limit": {
+      "defaultValue": {
+        "value": "3"
+      },
+      "valueType": "NUMBER"
+    }
+  }
+}

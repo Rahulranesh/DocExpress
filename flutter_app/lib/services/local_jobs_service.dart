@@ -104,10 +104,18 @@ class LocalJobsService {
   late Box<Map> _jobsBox;
   final _uuid = const Uuid();
 
+  Future<void> _ensureInitialized() async {
+    if (!Hive.isBoxOpen(_boxName)) {
+      _jobsBox = await Hive.openBox<Map>(_boxName);
+    } else {
+      _jobsBox = Hive.box<Map>(_boxName);
+    }
+  }
+
   /// Initialize the service
   Future<void> init() async {
     debugPrint('📋 [LOCAL STORAGE] Jobs: Initializing Hive box');
-    _jobsBox = await Hive.openBox<Map>(_boxName);
+    await _ensureInitialized();
     debugPrint('✅ [LOCAL STORAGE] Jobs: Initialized with ${_jobsBox.length} jobs');
   }
 
@@ -118,6 +126,7 @@ class LocalJobsService {
     String? inputFileName,
     Map<String, dynamic>? options,
   }) async {
+    await _ensureInitialized();
     debugPrint('📋 [LOCAL STORAGE] Jobs: Creating job - type: $type');
     final now = DateTime.now();
     final job = LocalJob(
@@ -203,6 +212,7 @@ class LocalJobsService {
     String sortBy = 'createdAt',
     bool descending = true,
   }) async {
+    await _ensureInitialized();
     debugPrint('📋 [LOCAL STORAGE] Jobs: Fetching all jobs');
     final jobs = _jobsBox.values
         .map((data) => LocalJob.fromMap(Map<String, dynamic>.from(data)))
